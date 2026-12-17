@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/floating_damage_number.gd" id="1_number"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_damage"]
+font_size = 18
+font_color = Color(1, 1, 1, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[node name="FloatingDamageNumber" type="Node2D"]
+z_index = 2
+script = ExtResource("1_number")
+
+[node name="Label" type="Label" parent="."]
+offset_left = -32.0
+offset_top = -26.0
+offset_right = 32.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+label_settings = SubResource("LabelSettings_damage")
+horizontal_alignment = 1
+vertical_alignment = 2

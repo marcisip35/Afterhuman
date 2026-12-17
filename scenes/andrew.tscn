@@ -5,6 +5,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ground_shadow.tscn" id="5_shadow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_walk_left.png" id="2_left"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_walk_right.png" id="3_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_hurt_left.png" id="6_hurt_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_hurt_right.png" id="7_hurt_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_die_left.png" id="8_die_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_die_right.png" id="9_die_right"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_left0"]
 atlas = ExtResource("2_left")
@@ -38,7 +42,71 @@ region = Rect2(64, 0, 32, 32)
 atlas = ExtResource("3_right")
 region = Rect2(96, 0, 32, 32)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_walk"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_left0"]
+atlas = ExtResource("6_hurt_left")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_left1"]
+atlas = ExtResource("6_hurt_left")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_left2"]
+atlas = ExtResource("6_hurt_left")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_left3"]
+atlas = ExtResource("6_hurt_left")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_right0"]
+atlas = ExtResource("7_hurt_right")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_right1"]
+atlas = ExtResource("7_hurt_right")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_right2"]
+atlas = ExtResource("7_hurt_right")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_right3"]
+atlas = ExtResource("7_hurt_right")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die_left0"]
+atlas = ExtResource("8_die_left")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die_left1"]
+atlas = ExtResource("8_die_left")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die_left2"]
+atlas = ExtResource("8_die_left")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die_left3"]
+atlas = ExtResource("8_die_left")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die_right0"]
+atlas = ExtResource("9_die_right")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die_right1"]
+atlas = ExtResource("9_die_right")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die_right2"]
+atlas = ExtResource("9_die_right")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die_right3"]
+atlas = ExtResource("9_die_right")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_andrew"]
 animations = [{
 "frames": [{
 "duration": 1.0,
@@ -73,14 +141,91 @@ animations = [{
 "loop": true,
 "name": &"walk_right",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_left0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_left1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_left2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_left3")
+}],
+"loop": false,
+"name": &"hurt_left",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_right0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_right1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_right2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hurt_right3")
+}],
+"loop": false,
+"name": &"hurt_right",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die_left0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die_left1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die_left2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die_left3")
+}],
+"loop": false,
+"name": &"die_left",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die_right0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die_right1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die_right2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die_right3")
+}],
+"loop": false,
+"name": &"die_right",
+"speed": 4.0
 }]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_health_background"]
+bg_color = Color(0.06, 0.08, 0.09, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_health_fill"]
+bg_color = Color(0.22, 0.87, 0.31, 1)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 14.0
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_contact"]
+radius = 14.5
+
 [node name="Andrew" type="CharacterBody2D"]
 collision_layer = 1
-collision_mask = 2
+collision_mask = 4
 motion_mode = 1
 script = ExtResource("1_script")
 projectile_scene = ExtResource("4_laser")
@@ -89,14 +234,35 @@ projectile_scene = ExtResource("4_laser")
 position = Vector2(0, 8)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+z_index = 1
 position = Vector2(0, -24)
 texture_filter = 1
 scale = Vector2(2, 2)
-sprite_frames = SubResource("SpriteFrames_walk")
+sprite_frames = SubResource("SpriteFrames_andrew")
 animation = &"walk_right"
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+z_index = 1
+offset_left = -16.0
+offset_top = -64.0
+offset_right = 16.0
+offset_bottom = -60.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_health_background")
+theme_override_styles/fill = SubResource("StyleBox_health_fill")
+value = 100.0
+show_percentage = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_feet")
+
+[node name="ContactArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
+shape = SubResource("CircleShape2D_contact")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, -24)
@@ -106,4 +272,6 @@ process_callback = 0
 wait_time = 3.0
 autostart = true
 
+[connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animation_finished"]
+[connection signal="body_exited" from="ContactArea" to="." method="_on_contact_area_body_exited"]
 [connection signal="timeout" from="FireTimer" to="." method="_fire"]

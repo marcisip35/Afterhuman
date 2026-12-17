@@ -3,9 +3,12 @@
 [ext_resource type="PackedScene" path="res://scenes/andrew.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/generic_zombie.tscn" id="2_zombie"]
 [ext_resource type="Script" path="res://scripts/enemy_spawn_manager.gd" id="3_spawner"]
+[ext_resource type="Script" path="res://scripts/andrew_test.gd" id="4_game"]
+[ext_resource type="PackedScene" path="res://scenes/developer_panel.tscn" id="5_panel"]
 
 [node name="AndrewTest" type="Node2D"]
 y_sort_enabled = true
+script = ExtResource("4_game")
 
 [node name="Grid" type="Parallax2D" parent="."]
 z_index = -2
@@ -39,3 +42,9 @@ target = NodePath("../Andrew")
 script = ExtResource("3_spawner")
 enemy_scene = ExtResource("2_zombie")
 target = NodePath("../Andrew")
+
+[node name="DeveloperPanel" parent="." node_paths=PackedStringArray("player", "spawn_manager") instance=ExtResource("5_panel")]
+player = NodePath("../Andrew")
+spawn_manager = NodePath("../EnemySpawnManager")
+
+[connection signal="died" from="Andrew" to="." method="_on_andrew_died"]

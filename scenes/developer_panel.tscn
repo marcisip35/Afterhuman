@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/developer_panel.gd" id="1_panel"]
+
+[sub_resource type="Theme" id="Theme_panel"]
+default_font_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.055, 0.075, 0.095, 0.94)
+border_width_top = 2
+border_color = Color(0.25, 0.83, 0.56, 1)
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="DeveloperPanel" type="CanvasLayer"]
+script = ExtResource("1_panel")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -262.0
+offset_top = 12.0
+offset_right = -12.0
+grow_horizontal = 0
+theme = SubResource("Theme_panel")
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
+text = "Developer testing"
+
+[node name="Fields" type="GridContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="PopulationLabel" type="Label" parent="Panel/Rows/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Living zombies"
+
+[node name="Population" type="SpinBox" parent="Panel/Rows/Fields"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+tooltip_text = "Target number of living zombies"
+rounded = true
+value = 4.0
+allow_greater = true
+alignment = 2
+
+[node name="CooldownLabel" type="Label" parent="Panel/Rows/Fields"]
+layout_mode = 2
+text = "Laser cooldown"
+
+[node name="Cooldown" type="SpinBox" parent="Panel/Rows/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.1
+step = 0.1
+value = 3.0
+allow_greater = true
+alignment = 2
+suffix = "s"
+
+[node name="Invincible" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Invincible Andrew"
