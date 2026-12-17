@@ -4,6 +4,9 @@ signal health_changed(current_health: int, max_health: int)
 signal died
 signal death_animation_finished
 
+const HURT_TINT := Color(1.0, 0.3, 0.3)
+const HURT_TINT_DURATION := 0.15
+
 @export var speed: float = 200.0
 @export var projectile_scene: PackedScene
 @export_range(1, 1000, 1, "or_greater") var max_health: int = 100
@@ -13,7 +16,8 @@ signal death_animation_finished
 var is_dead: bool = false
 var invincible: bool = false
 var _facing_left := false
-var _is_hurt := false
+var _tint_remaining := 0.0
+var _original_sprite_color: Color
 
 @onready var current_health: int = max_health
 @onready var contact_area: Area2D = $ContactArea
@@ -57,7 +61,7 @@ func take_damage(amount: int, zombie_id: int = 0) -> void:
 		])
 	health_changed.emit(current_health, max_health)
 	if is_dead:
-		_is_hurt = false
+		_clear_hurt_tint()
 		velocity = Vector2.ZERO
 		set_physics_process(false)
 		fire_timer.stop()
@@ -65,19 +69,31 @@ func take_damage(amount: int, zombie_id: int = 0) -> void:
 		died.emit()
 		return
 
-	_is_hurt = true
-	sprite.stop()
-	sprite.play(&"hurt_left" if _facing_left else &"hurt_right")
+	# Refresh the duration without stacking the tint or changing the animation.
+	if _tint_remaining == 0.0:
+		_original_sprite_color = sprite.self_modulate
+		sprite.self_modulate = _original_sprite_color * HURT_TINT
+	_tint_remaining = HURT_TINT_DURATION
+
+
+func _clear_hurt_tint() -> void:
+	if _tint_remaining > 0.0:
+		sprite.self_modulate = _original_sprite_color
+		_tint_remaining = 0.0
 
 
 func _on_animation_finished() -> void:
 	if is_dead:
 		death_animation_finished.emit()
-	else:
-		_is_hurt = false
 
 
 func _physics_process(delta: float) -> void:
+	if _tint_remaining > 0.0:
+		if _tint_remaining <= delta or is_equal_approx(_tint_remaining, delta):
+			_clear_hurt_tint()
+		else:
+			_tint_remaining -= delta
+
 	_check_contact_damage(delta)
 	if is_dead:
 		return
@@ -89,9 +105,6 @@ func _physics_process(delta: float) -> void:
 
 	if direction.x != 0:
 		_facing_left = direction.x < 0
-	# Hurt owns the sprite only. Input, movement and contact stay active.
-	if _is_hurt:
-		return
 
 	sprite.animation = &"walk_left" if _facing_left else &"walk_right"
 	if direction.is_zero_approx():

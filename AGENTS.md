@@ -31,7 +31,7 @@ manual integration testing. The tasks below retain their implementation order.
   retain physical separation and Y-sorting. Contact damage remains active.
 - Each living zombie attacks independently on contact and during sustained
   overlap. Damage logs identify attackers and report Andrew's remaining HP.
-- Andrew's health bar updates on each hit. Directional hurt feedback allows
+- Andrew's health bar updates on each hit. A brief red tint allows
   movement, firing and further hits. Death stops movement and attacks, hides
   the bar and triggers a fresh run after the final death frame.
 - Blue Laser targeting, enemy hurt and death, offscreen replacements and
@@ -256,7 +256,9 @@ Health, follows `health_changed` immediately and hides at zero HP.
 
 These four supplied sheets are in `assets/sprites/player/andrew/`. Each
 128 × 32 transparent PNG has four 32 × 32 frames at x offsets 0, 32, 64 and
-96. Andrew uses nearest filtering and 2× scale. All four animations play once.
+96. Andrew uses nearest filtering and 2× scale. The death animations play
+once. Both hurt sheets and their animation definitions remain available in
+the scene, but Andrew no longer switches to them when hit.
 
 | Source PNG | Animation | FPS |
 | --- | --- | --- |
@@ -267,28 +269,36 @@ These four supplied sheets are in `assets/sprites/player/andrew/`. Each
 
 #### TASK-011 — Andrew Hurt, Death and Automatic Game Restart
 
-Each nonlethal hit starts a 0.25 s hurt reaction in the current facing
-direction. Andrew keeps moving, firing and receiving independent hits.
-Horizontal input during hurt updates the facing used for subsequent animations.
-When hurt finishes, Andrew resumes walking or displays idle frame 0.
-
-Lethal damage immediately overrides hurt, walking and idle. Andrew stops
+Lethal damage clears the hit tint before the death animation. Andrew stops
 moving and firing, plays the directional death animation once and emits
 `died` at the start of the fall. `scripts/andrew_test.gd` waits for
 `death_animation_finished` before reloading the scene. The default fall
 lasts one second. Changing its playback speed also changes the restart timing.
 
+#### BUG-002 — Andrew locked in hurt animation
+
+**Fixed.** Repeated hits restarted the hurt animation while the hurt flag
+blocked walking and idle updates. In `scripts/andrew.gd`, each successful
+nonlethal hit now tints only `AnimatedSprite2D.self_modulate` red for 0.15 s.
+The first hit saves the original color. Further hits refresh a single physics
+countdown without stacking tints, timers or tweens. Expiry or death restores
+the saved color. The tint never changes animation playback, damage eligibility,
+movement, facing or firing. Zombie hurt animations are unchanged.
+
 #### Combined manual acceptance
 
 1. Press F5. Check the full green bar above Andrew. Turn, walk diagonally
    and cross a zombie. The bar should stay centered and visible above enemies.
-2. Take damage while moving left and right. Compare the bar with Output.
-   Check that each hit reduces the fill immediately and that hurt feedback
-   allows continued movement, laser fire and further hits.
+2. Take damage while moving left and right. Check for a brief red tint on
+   Andrew alone. Confirm walking frames progress, turning responds immediately
+   and laser fire continues. Compare health bar changes with Output.
 3. Let multiple zombies crowd Andrew. Check for independent damage, visible
-   shadows and enemy numbers. Verify that idle and walking resume after hurt.
+   shadows and enemy numbers. Stop during the tint and check for idle frame
+   0 immediately. Leave the crowd and confirm normal color returns 0.15 s
+   after the last hit.
 4. Hold a movement key through a lethal hit. Check that the bar disappears,
-   movement and new shots stop, and the full fall plays once before restart.
+   movement and new shots stop, and the full fall plays once without a red
+   tint before restart.
    Repeat facing the other direction.
 5. With default settings, confirm the fresh scene starts with a full bar,
    four pursuing zombies numbered 1–4 and a fresh three-second firing timer.
