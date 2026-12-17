@@ -8,10 +8,17 @@ const HURT_TINT := Color(1.0, 0.3, 0.3)
 const HURT_TINT_DURATION := 0.15
 
 @export var speed: float = 200.0
-@export var projectile_scene: PackedScene
 @export_range(1, 1000, 1, "or_greater") var max_health: int = 100
 @export var health_bar_size := Vector2i(32, 4)
 @export var log_damage: bool = true
+
+@export_group("Passives")
+@export var blue_laser_enabled := true
+@export var projectile_scene: PackedScene
+@export var tactical_grenade_enabled := true
+@export var grenade_scene: PackedScene
+@export var missile_launcher_enabled := true
+@export var missile_scene: PackedScene
 
 var is_dead: bool = false
 var invincible: bool = false
@@ -24,6 +31,8 @@ var _original_sprite_color: Color
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var fire_timer: Timer = $FireTimer
+@onready var grenade_timer: Timer = $GrenadeTimer
+@onready var missile_timer: Timer = $MissileTimer
 
 
 func _ready() -> void:
@@ -42,9 +51,13 @@ func _update_health_bar(health: int, maximum: int) -> void:
 
 
 func set_laser_cooldown(seconds: float) -> void:
-	fire_timer.wait_time = maxf(0.1, seconds)
+	set_passive_cooldown(fire_timer, seconds)
+
+
+func set_passive_cooldown(timer: Timer, seconds: float) -> void:
+	timer.wait_time = maxf(0.1, seconds)
 	if not is_dead:
-		fire_timer.start()
+		timer.start()
 
 
 func take_damage(amount: int, zombie_id: int = 0) -> void:
@@ -65,6 +78,8 @@ func take_damage(amount: int, zombie_id: int = 0) -> void:
 		velocity = Vector2.ZERO
 		set_physics_process(false)
 		fire_timer.stop()
+		grenade_timer.stop()
+		missile_timer.stop()
 		sprite.play(&"die_left" if _facing_left else &"die_right")
 		died.emit()
 		return
@@ -128,17 +143,36 @@ func _on_contact_area_body_exited(body: Node2D) -> void:
 
 
 func _fire() -> void:
-	if is_dead:
+	if blue_laser_enabled:
+		_fire_at_random_enemy(projectile_scene)
+
+
+func _fire_missile() -> void:
+	if missile_launcher_enabled:
+		_fire_at_random_enemy(missile_scene)
+
+
+func _drop_grenade() -> void:
+	if is_dead or not tactical_grenade_enabled or not grenade_scene:
+		return
+
+	var grenade := grenade_scene.instantiate()
+	get_parent().add_child(grenade)
+	grenade.global_position = global_position
+
+
+func _fire_at_random_enemy(shot_scene: PackedScene) -> void:
+	if is_dead or not shot_scene:
 		return
 
 	var candidates: Array[Node2D] = []
 	for zombie in get_tree().get_nodes_in_group(&"living_zombies"):
 		if zombie is Node2D and not zombie.is_queued_for_deletion():
 			candidates.append(zombie)
-	if candidates.is_empty() or not projectile_scene:
+	if candidates.is_empty():
 		return
 
 	var target: Node2D = candidates.pick_random()
-	var shot = projectile_scene.instantiate()
+	var shot = shot_scene.instantiate()
 	get_parent().add_child(shot)
 	shot.launch(global_position, target.global_position)

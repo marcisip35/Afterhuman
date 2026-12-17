@@ -5,12 +5,13 @@ signal died
 const DAMAGE_NUMBER := preload("res://scenes/floating_damage_number.tscn")
 
 @export var target: Node2D
-@export_range(1, 100, 1, "or_greater") var max_health: int = 20
-@export_range(1, 100, 1, "or_greater") var contact_damage: int = 10
+@export_range(1, 100, 1, "or_greater") var max_health: int = 10
+@export_range(1, 100, 1, "or_greater") var contact_damage: int = 5
 @export_range(0.01, 10.0, 0.01, "or_greater", "suffix:s") var attack_interval: float = 1.0
 @export_range(0, 500, 1, "or_greater") var speed: float = 80.0
-# Stop just inside Andrew's contact sensor (28.5 px combined radius).
+# Stop just inside the combined foot collider and player sensor radii.
 @export_range(0, 500, 0.25, "or_greater") var stopping_distance: float = 28.25
+@export_range(0, 128, 1, "or_greater", "suffix:px") var damage_number_offset: float = 0.0
 @export_range(0, 80, 0.5, "or_greater", "suffix:px/s") var facing_deadzone: float = 12.0
 @export_range(0, 80, 0.5, "or_greater", "suffix:px/s") var minimum_walk_speed: float = 10.0
 
@@ -46,21 +47,28 @@ func take_damage(amount: int) -> void:
 	var number := DAMAGE_NUMBER.instantiate()
 	number.amount = previous_health - health
 	number.impact_position = global_position
+	number.start_height += damage_number_offset
 	get_parent().add_child.call_deferred(number)
 
-	velocity = Vector2.ZERO
-	# Suspend pursuit until the one-shot animation finishes.
-	set_physics_process(false)
-	var left := sprite.animation.ends_with("_left")
-	sprite.stop()
 	if health > 0:
-		sprite.play(&"hurt_left" if left else &"hurt_right")
+		_play_hurt()
 		return
 
 	remove_from_group(&"living_zombies")
 	$CollisionShape2D.set_deferred("disabled", true)
-	sprite.play(&"die_left" if left else &"die_right")
+	_play_one_shot(&"die_left" if sprite.animation.ends_with("_left") else &"die_right")
 	died.emit()
+
+
+func _play_hurt() -> void:
+	_play_one_shot(&"hurt_left" if sprite.animation.ends_with("_left") else &"hurt_right")
+
+
+func _play_one_shot(animation: StringName) -> void:
+	velocity = Vector2.ZERO
+	set_physics_process(false)
+	sprite.stop()
+	sprite.play(animation)
 
 
 func _on_animation_finished() -> void:

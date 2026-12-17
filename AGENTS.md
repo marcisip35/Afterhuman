@@ -1,7 +1,251 @@
 # Afterhuman
 
-- **Latest completed chapter** — Chapter 02 — The Horde
-- **Next planned chapter** — Chapter 03 — Survival
+- **Latest completed chapter** — Chapter 03 — Arsenal
+- **Next planned chapter** — Chapter 04 — The World
+
+## Chapter 04 — The World
+
+**Planned.** The chapter will introduce the Training Environment, a grey
+grid-like map. Implementation has not started.
+
+## Chapter 03 — Arsenal
+
+**Completed.** The project owner accepted Chapter 03 after TASK-031 passed
+manual integration testing.
+
+**Passives** activate automatically. Players activate **Skills** manually.
+
+The current player uses Lucia's walking, idle and death artwork for a
+visual test. `scenes/andrew.tscn` still provides the player logic, tint,
+stats and Passives. Andrew's sheets remain available. There is no character
+selection or Lucia-specific Skill.
+
+### TASK-031 — Chapter 03 Combat Integration Testing
+
+**Completed.** Manual acceptance testing passed. The Godot 4.8 headless
+integration checks also passed on a clean import. Lucia remains the
+playable character.
+
+| Accepted combat defaults | Health | Damage | Timing |
+| --- | --- | --- | --- |
+| Generic Zombie | 10 HP | 5 HP | On contact, then every 1 s |
+| Heavy Zombie | 20 HP | 10 HP | On contact, then every 1 s |
+| Blue Laser | — | 10 HP | Every 3 s |
+| Tactical Grenade | — | 10 HP within 64 px | Every 3 s, 2 s fuse |
+| Missile Launcher | — | 10 HP within 48 px | Every 5 s |
+
+#### Automated results
+
+- Verified independent Passive timers, target selection, projectile expiry,
+  all four explosion frames, inclusive radius boundaries and one hit per
+  enemy per blast. All three Passives kill a Generic in one hit and a
+  Heavy in two.
+- Verified both types pursue, attack independently, die and respawn.
+  Checked mixed collisions, player pass-through, shadows, Y-sorting setup,
+  floating numbers, eight-directional movement, health bar updates, tint,
+  directional deaths and scene reloads.
+- All eight developer settings persisted across automatic restarts.
+  Three 30-second runs at 60 physics ticks per second used 32 living
+  zombies and minimum cooldowns. After stopping spawns and letting effects
+  expire, each run returned to the same 50-node baseline with zero orphan
+  nodes. No runtime errors or accumulating projectiles were observed.
+  Headless checks do not measure rendering performance.
+
+#### Manual acceptance
+
+1. Press F5. Move Lucia through a mixed crowd. Check depth, shadows,
+   health bar, red tint and the 5 HP and 10 HP hits in Output.
+2. Enable invincibility. Adjust all three cooldowns, both blast radii,
+   population and Heavy spawn chance. Watch blast coverage, one damage
+   number per affected enemy, replacements and frame pacing in a crowd.
+3. Turn off invincibility and let Lucia die. Verify the death animation,
+   full health, fresh Passive timers, no lingering effects and restored
+   panel values. Stop and press F5 again to verify the defaults.
+
+### TASK-030 — Heavy Zombie
+
+**Completed.** The project owner accepted the rebalanced combat statistics
+and Heavy Zombie behavior. `scenes/heavy_zombie.tscn` inherits
+`scenes/generic_zombie.tscn`. Edit the inherited enemy settings on the
+HeavyZombie root in the Inspector.
+
+| Setting | Generic Zombie | Heavy Zombie |
+| --- | --- | --- |
+| Max Health | 10 HP | 20 HP |
+| Contact Damage | 5 HP | 10 HP |
+| Attack Interval | 1 s | 1 s |
+| Speed | 80 px/s | 80 px/s |
+| Sprite scale | 2× | 2.4× |
+| Foot collider radius | 14 px | 16.8 px |
+| Stopping Distance | 28.25 px | 31 px |
+| Shadow size | 32 × 10 px | 38.4 × 12 px |
+| Damage number start height | 52 px | 64 px |
+
+Blue Laser, Tactical Grenade and Missile Launcher each deal 10 HP per
+successful hit. One hit kills a full-health Generic Zombie. Any two hits
+kill a full-health Heavy Zombie. Each explosion hits each enemy in range
+once, even if several enemies trigger the missile at the same time.
+
+Both types use the same pursuit, facing deadzone, contact attacks,
+collision masks, Y-sorting and death handling. The larger collider stops
+just inside the player's contact sensor. Zombies block each other and the
+player can pass through either type. Both join `living_zombies`, so Blue
+Laser and Missile Launcher can target either type. Both explosions test
+the enemy's ground position once. Floating numbers show actual HP lost.
+
+`scripts/heavy_zombie.gd` overrides the nonlethal hit reaction. Each hit
+refreshes a 0.15 s red tint on the sprite while pursuit and walk frames
+continue. Death clears the tint and plays disintegration once. Generic
+Zombies retain their interrupting hurt animation.
+
+#### Heavy Zombie assets
+
+All sheets in `assets/sprites/enemies/heavy_zombie/` use four horizontal
+32 × 32 frames in a 128 × 32 PNG with nearest filtering.
+
+| Sheets | Playback |
+| --- | --- |
+| `heavy_zombie_walk_left.png`, `heavy_zombie_walk_right.png` | Loop at 6 FPS, idle on frame 0 |
+| `heavy_zombie_die_left.png`, `heavy_zombie_die_right.png` | Once at 10 FPS |
+
+#### Population and developer panel
+
+In `scenes/andrew_test.tscn`, EnemySpawnManager uses **Generic Weight**
+and **Heavy Weight** (75 and 25 by default). Each initial spawn, population
+increase and replacement rolls independently. A population of four can have
+any mix. If both weights are zero, the manager uses Generic Zombies.
+**Starting Positions** retains the original four world positions. Additional
+enemies and replacements use the existing offscreen placement rules.
+
+**Living zombies** counts both types together. **Heavy spawn** sets the
+chance of a Heavy Zombie from 0% to 100% in one-point steps. The remainder
+is the Generic chance. Changing it leaves existing zombies untouched.
+Automatic restarts restore the slider before the first spawn. Stopping
+and running again restores the Inspector weights.
+
+#### Manual acceptance
+
+1. Press F5. Confirm Lucia appears, **Living zombies** is 4 and **Heavy
+   spawn** is 25%. Set the population to 0, choose 100%, then restore 4.
+   Check for four larger zombies, matching shadows and readable numbers.
+2. Enable invincibility to observe a crowd. Check pursuit, facing, enemy
+   separation and player pass-through. Disable invincibility with one
+   Heavy Zombie touching Lucia. Check Output for 10 HP on contact and
+   every second afterward. Repeat with a Generic Zombie for 5 HP per hit.
+3. Isolate each Passive using the player's checkboxes. Check that the first
+   hit leaves a Heavy Zombie at 10 HP with a brief red tint and uninterrupted
+   walking. The next hit should trigger disintegration and one replacement.
+4. Change **Heavy spawn** to 0% with Heavy Zombies alive. They should stay
+   until killed and be replaced by Generic Zombies. Check both types in
+   the same blast. Each should show a single 10 HP damage number. A fresh
+   Generic Zombie should die and a fresh Heavy Zombie should survive.
+   Check the population target.
+5. Let the player die with a nondefault percentage. Check the restored
+   percentage and initial group after restart. Restore all defaults.
+
+### TASK-029 — Two New Automatic Passives
+
+**Completed.** The original Passive checks passed manual acceptance.
+TASK-031 covered the four developer panel sliders during integration testing.
+
+Blue Laser, Tactical Grenade and Missile Launcher are enabled by default.
+In `scenes/andrew.tscn`, select Andrew and use the **Passives** checkboxes
+to isolate each one. Set each Timer's **Wait Time** independently.
+
+| Passive | Timer | Cooldown | Damage | Radius | Other defaults |
+| --- | --- | --- | --- | --- | --- |
+| Blue Laser | FireTimer | 3 s | 10 HP | Single target | 500 px/s, 3 s lifetime |
+| Tactical Grenade | GrenadeTimer | 3 s | 10 HP | 64 px | 2 s fuse, final blink multiplier 4× |
+| Missile Launcher | MissileTimer | 5 s | 10 HP | 48 px | 350 px/s, 3 s lifetime |
+
+Edit damage, explosion radius, fuse, blink multiplier, speed and lifetime
+where applicable on the roots of `scenes/blue_laser.tscn`,
+`scenes/tactical_grenade.tscn` and `scenes/missile_launcher.tscn`.
+Each instance belongs to the gameplay world. Andrew's death stops all
+three timers. Reloading clears old instances and starts fresh intervals
+with the developer panel's session settings.
+
+- Blue Laser and Missile Launcher each pick a random living zombie on
+  their own timeout. Both keep the initial direction and skip firing when
+  no target exists. The missile rotates its looping flight sprite and
+  monitors only zombie bodies on layer 2. A miss expires without exploding.
+- Tactical Grenade drops at Andrew's ground position even with no targets.
+  It stays there and blinks progressively faster until the fuse expires.
+- Both new Passives use `scripts/explosive.gd`. At detonation, each living
+  zombie whose ground origin is within or exactly on the radius receives
+  one `take_damage()` call. Andrew is excluded. The existing damage numbers
+  show actual HP lost. The explosion plays once at the blast diameter,
+  then the instance frees itself.
+
+#### Developer panel sliders
+
+The top-right panel displays the current value beside each slider. These
+controls extend the Chapter 02 population, laser cooldown and invincibility
+controls. Damage and the grenade's two-second fuse stay unchanged.
+
+| Passive | Control | Range | Step | Default |
+| --- | --- | --- | --- | --- |
+| Tactical Grenade | Blast radius | 32–96 px | 8 px | 64 px |
+| Tactical Grenade | Cooldown | 1.5–6 s | 0.5 s | 3.0 s |
+| Missile Launcher | Blast radius | 24–72 px | 8 px | 48 px |
+| Missile Launcher | Cooldown | 2–8 s | 0.5 s | 5.0 s |
+
+Changing a cooldown starts a fresh interval for that Passive alone. Radius
+changes apply to future shots, blinking grenades and missiles in flight.
+Detonation fixes the damage radius and visual diameter for that explosion.
+The panel retains all settings through automatic restarts. Stop and
+run again to restore Inspector defaults.
+
+#### Manual acceptance for the new controls
+
+1. Press F5. Check the defaults above. Drag each slider to both ends and
+   check its increments, units and readout. Hold WASD while adjusting it.
+2. Set **Living zombies** to zero and grenade cooldown to 1.5 s. Verify
+   overlapping drops, each with a two-second fuse. Change the radius from
+   32 to 96 px during a blink and check that the blast grows accordingly.
+3. Restore zombies and enable invincibility. Compare missile cooldowns of
+   2 and 8 s. Change radius from 24 to 72 px during flight. Check the blast
+   size and which nearby zombies take damage. Verify each cooldown changes
+   independently, including the original **Laser cooldown** field.
+4. Choose nondefault settings, disable invincibility and let Andrew die.
+   Check that values and behavior persist after the automatic restart.
+   Stop and press F5 again to confirm the defaults return.
+
+#### Projectile asset registry
+
+Paths are relative to `assets/sprites/projectiles/`. All sheets use a
+single horizontal row and nearest filtering. Adjust FPS in SpriteFrames.
+
+| Source PNG | Frames | Playback |
+| --- | --- | --- |
+| `blue_laser/blue_laser_left.png` and `blue_laser/blue_laser_right.png` | 2 × 16×16 each | Loop at 10 FPS |
+| `tactical_grenade/tactical_grenade_blink.png` | 8 × 16×16 | Loop from 8 to 32 FPS |
+| `tactical_grenade/tactical_grenade_explode.png` | 4 × 32×32 | Once at 12 FPS |
+| `missile_launcher/missile_launcher_projectile_right.png` | 4 × 16×16 | Loop at 12 FPS |
+| `missile_launcher/missile_launcher_explode.png` | 4 × 32×32 | Once at 12 FPS |
+
+#### Original Passive checks (accepted)
+
+1. Press F5. Enable **Invincible Andrew** for extended observation. With
+   zero zombies, walk away from a drop. Check for a stationary grenade
+   every 3 s, faster blinking, a blast 2 s later and no laser or missile.
+2. Enable only Missile Launcher and restore four zombies. Watch a launch
+   every 5 s. Change direction to lead the zombies away from its path.
+   Check rotation, exhaust, straight travel, contact explosion and expiry
+   on a miss. Use the Remote tree to check cleanup.
+3. Test each explosion separately with clustered enemies. Check for a
+   single 10 per enemy in range. Verify lethal numbers and replacements
+   after one hit on a Generic Zombie or two hits on a Heavy Zombie.
+4. Restore all three Passives. Change laser cooldown and confirm the other
+   intervals stay unchanged. Disable invincibility with zero enemies and
+   stand on a grenade to check HP. Restore four enemies and let Andrew
+   die. Check for fresh timers and no old projectiles after restart.
+   Restore all defaults after testing.
+
+For earlier checks requiring Generic Zombies, set **Heavy spawn** to 0%
+and cycle the living population through zero. For checks that depend on
+Blue Laser alone or on prolonged contact damage, temporarily disable the
+two new Passives.
 
 ## Chapter 02 — The Horde
 
@@ -40,16 +284,15 @@ manual integration testing. The tasks below retain their implementation order.
   during play without disrupting WASD. Selections survive automatic restarts
   within the session. A new game process restores the defaults.
 
-#### Verified gameplay defaults
+#### Gameplay defaults updated for TASK-030
 
-A clean Godot 4.8 import, fresh launch and automatic restart confirmed these
-settings with no developer overrides.
+These values apply with no developer overrides.
 
 | Setting | Default |
 | --- | --- |
 | Andrew | 100/100 HP, 200 px/s, invincibility off |
-| Living zombies | 4 at 20 HP each, 80 px/s |
-| Contact damage | 10 HP per zombie immediately and every 1.0 s |
+| Living zombies | 4 total, 10 HP Generic or 20 HP Heavy, 80 px/s |
+| Contact damage | 5 HP Generic or 10 HP Heavy immediately and every 1.0 s |
 | Blue Laser | 10 damage, 3.0 s cooldown, 500 px/s, 3.0 s lifetime |
 
 The checks below are retained for regression testing.
@@ -119,12 +362,11 @@ Open `scenes/floating_damage_number.tscn` to adjust these settings.
    number centered above the struck zombie. Confirm Andrew never shows one.
 2. Move with WASD. Check that numbers rise from the impact location, stay
    above overlapping sprites and fade smoothly without following the zombie.
-3. For a predictable sequence, set **Living zombies** to 1 in the developer
-   panel. With 20 HP and 10 damage, check that
-   both hits show 10. The lethal number should outlast the disintegration,
-   then disappear. Confirm the replacement pursues Andrew with its shadow.
-4. Temporarily set BlueLaser's **Damage** to 7 and restart. Three successful
-   hits on the same fresh zombie should display 7, 7 and 6. Restore Damage to
+3. Isolate Blue Laser and use one Generic Zombie. The single 10 should
+   outlast the disintegration, then disappear. Confirm the replacement
+   pursues the player with its shadow.
+4. Temporarily set BlueLaser's **Damage** to 7 and restart. Two successful
+   hits on a fresh Generic Zombie should display 7 and 3. Restore Damage to
    10 and Living zombies to 4 after testing.
 
 ### TASK-010 — Andrew Health and Zombie Contact Damage
@@ -136,7 +378,8 @@ Adjust these properties on the character scene roots in the Inspector.
 | --- | --- | --- |
 | Andrew | Max Health | 100 HP |
 | Andrew | Log Damage | On |
-| Generic Zombie | Contact Damage | 10 HP |
+| Generic Zombie | Contact Damage | 5 HP |
+| Heavy Zombie | Contact Damage | 10 HP |
 | Generic Zombie | Attack Interval | 1.0 s |
 | Generic Zombie | Stopping Distance | 28.25 px |
 
@@ -144,8 +387,8 @@ Adjust these properties on the character scene roots in the Inspector.
 `take_damage(amount: int, zombie_id: int = 0)` ignores nonpositive amounts and
 hits after death. It clamps HP to the range 0–Max Health. Andrew has no shared
 cooldown. The developer panel's invincibility override is off by default.
-Four simultaneous default hits take him
-from 100 to 60 HP in the same physics tick.
+Four simultaneous Generic Zombie hits take him from 100 to 80 HP in the
+same physics tick.
 
 - `health_changed(current_health: int, max_health: int)` fires once per accepted
   hit, including the last hit. Read `current_health` for the starting value.
@@ -175,7 +418,7 @@ when the last hit exceeds remaining HP. Simultaneous hits may log in any order.
 
 ```text
 [Andrew] Health: 100/100
-[Zombie 1] Hit Andrew for 10 HP. Health: 90/100
+[Zombie 1] Hit Andrew for 5 HP. Health: 95/100
 ```
 
 TASK-010 introduced automatic restart. TASK-011 replaced the fixed delay with
@@ -186,13 +429,15 @@ disappear. The restart announcement remains visible when damage logging is off.
 #### Manual acceptance
 
 1. Press F5 and open **Output**. Check for 100/100 HP. Stand still and verify
-   the first contact costs 10 HP. Andrew should have no floating number.
+   first contact costs 5 HP for Generic or 10 HP for Heavy. Andrew should
+   have no floating number.
 2. Check each zombie ID independently. Each touching zombie should hit once
-   per second. For simultaneous hits, temporarily position the four zombies at
+   per second. For simultaneous hits, temporarily set **Heavy Weight** to
+   zero and position the four Generic Zombies at
    (28.25, 0), (−28.25, 0), (0, 28.25) and (0, −28.25) around Andrew.
-   Expect 60 HP after the first four hits and 20 HP one second later.
-3. Restore the starting positions. Move away from a zombie and return. Its
-   hits should stop on exit and resume immediately on contact. Confirm
+   Expect 80 HP after the first four hits and 60 HP one second later.
+3. Restore the starting positions and weights. Move away from a zombie
+   and return. Hits should stop on exit and resume immediately on contact. Confirm
    disintegrating zombies stop attacking and replacements get fresh IDs.
 4. Reach zero HP. With default settings, check for one death message, then a
    fresh run after the fall with full HP, four zombies and a fresh laser timer.
@@ -217,7 +462,7 @@ and use `move_and_slide()`. Assign solid terrain to physics layer 3
 | Blue Laser | None | Zombies |
 
 The independent `ContactArea` still detects every overlapping living zombie.
-Each one hits for 10 HP on entry and once per second during contact. Leaving
+Each zombie hits on entry and once per second during contact. Leaving
 resets only that zombie's interval. Death immediately removes it from the
 targeting and contact damage group. See TASK-010 for logging and restart.
 
@@ -252,18 +497,20 @@ The green fill and dark background use flat style overrides. It shows no
 numbers and stays level when Andrew turns. The bar starts full using Max
 Health, follows `health_changed` immediately and hides at zero HP.
 
-#### TASK-026 — Andrew hurt and death sprite registry
+#### TASK-026 — Andrew sprite registry
 
-These four supplied sheets are in `assets/sprites/player/andrew/`. Each
-128 × 32 transparent PNG has four 32 × 32 frames at x offsets 0, 32, 64 and
-96. Andrew uses nearest filtering and 2× scale. The death animations play
-once. Both hurt sheets and their animation definitions remain available in
-the scene, but Andrew no longer switches to them when hit.
+Andrew's dedicated hurt sheets and animations are retired. BUG-002 uses a
+runtime red tint for hit feedback. The only animations in Andrew's
+`SpriteFrames` are the walking loops and one-shot death animations below.
+
+Each transparent PNG in `assets/sprites/player/andrew/` measures 128 × 32 px
+and contains four 32 × 32 frames at x offsets 0, 32, 64 and 96. Andrew uses
+nearest filtering and 2× scale.
 
 | Source PNG | Animation | FPS |
 | --- | --- | --- |
-| `andrew_hurt_left.png` | hurt_left | 16 |
-| `andrew_hurt_right.png` | hurt_right | 16 |
+| `andrew_walk_left.png` | walk_left | 10 |
+| `andrew_walk_right.png` | walk_right | 10 |
 | `andrew_die_left.png` | die_left | 4 |
 | `andrew_die_right.png` | die_right | 4 |
 
@@ -277,8 +524,9 @@ lasts one second. Changing its playback speed also changes the restart timing.
 
 #### BUG-002 — Andrew locked in hurt animation
 
-**Fixed.** Repeated hits restarted the hurt animation while the hurt flag
-blocked walking and idle updates. In `scripts/andrew.gd`, each successful
+**Fixed and manually accepted.** Repeated hits restarted the hurt animation
+while the hurt flag blocked walking and idle updates.
+In `scripts/andrew.gd`, each successful
 nonlethal hit now tints only `AnimatedSprite2D.self_modulate` red for 0.15 s.
 The first hit saves the original color. Further hits refresh a single physics
 countdown without stacking tints, timers or tweens. Expiry or death restores
@@ -309,6 +557,9 @@ movement, facing or firing. Zombie hurt animations are unchanged.
 `scenes/andrew_test.tscn`. The top-right panel is a separate CanvasLayer in
 `scenes/developer_panel.tscn`, so camera movement and world Y-sorting do not
 move the controls.
+
+TASK-029 adds four Passive sliders to these original controls. See Chapter
+03 for their ranges and manual checks.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -387,13 +638,14 @@ The manual checks below are retained for regression testing.
 | Inspector setting | Default | Location |
 | --- | --- | --- |
 | Damage | 10 | BlueLaser root in `scenes/blue_laser.tscn` |
-| Max Health | 20 | GenericZombie root in `scenes/generic_zombie.tscn` |
+| Max Health | 10 | GenericZombie root in `scenes/generic_zombie.tscn` |
 | Target Population | 4 | EnemySpawnManager in `scenes/andrew_test.tscn` |
 
 Each zombie starts at full health. A laser queues itself for deletion before
 applying damage, so additional overlap callbacks cannot damage a second zombie.
-The first default hit leaves 10 HP. The zombie pauses pursuit while the red
-hurt animation plays once (0.25 s), then resumes in its previous facing.
+The first default hit kills a Generic Zombie. For a nonlethal hit, it
+pauses pursuit while the red hurt animation plays once (0.25 s), then
+resumes in its previous facing.
 
 A lethal hit clamps health to zero and starts disintegration immediately,
 even during hurt. The zombie leaves `living_zombies` before emitting `died`.
@@ -409,17 +661,16 @@ character, including other replacements created in the same frame.
 
 #### Manual checks for TASK-007
 
-1. Press F5 and watch one zombie through two successful hits. Random targeting
-   means the hits may come several shots apart. For an isolated test, set
-   **Living zombies** to 1 in the developer panel.
+1. Isolate Blue Laser and temporarily lower its **Damage** to 5. Press F5
+   and use one Generic Zombie to check two successful hits.
 2. Confirm the first hit briefly turns the zombie red, holds it still and
    restores the walk or idle pose. Move away to check that pursuit resumes.
 3. Confirm the second hit goes straight to disintegration. Enable **Debug >
    Visible Collision Shapes** to check the dying zombie no longer blocks Andrew.
 4. Use the Remote scene tree to check that one replacement appears offscreen,
-   starts at 20 HP and approaches Andrew. A dying node may still be visible
+   starts at 10 HP and approaches Andrew. A dying node may still be visible
    for 0.4 s after its replacement appears.
-5. Restore **Living zombies** to 4. Check repeated kills, both facing
+5. Restore **Damage** to 10 and **Living zombies** to 4. Check both facing
    directions, movement, crowd stability, camera tracking and draw order.
 
 ### TASK-006 — Blue Laser firing and targeting
@@ -473,8 +724,8 @@ has two horizontal 16 × 16 frames at native scale.
 | `enemies/generic_zombie/generic_zombie_hurt_right.png` | 128 × 32 | Generic Zombie hurt_right | 16 |
 | `enemies/generic_zombie/generic_zombie_die_left.png` | 128 × 32 | Generic Zombie die_left | 10 |
 | `enemies/generic_zombie/generic_zombie_die_right.png` | 128 × 32 | Generic Zombie die_right | 10 |
-| `projectiles/blue_laser_left.png` | 32 × 16 | Blue Laser left | 10 |
-| `projectiles/blue_laser_right.png` | 32 × 16 | Blue Laser right | 10 |
+| `projectiles/blue_laser/blue_laser_left.png` | 32 × 16 | Blue Laser left | 10 |
+| `projectiles/blue_laser/blue_laser_right.png` | 32 × 16 | Blue Laser right | 10 |
 
 All six transparent Generic Zombie sheets use their native dimensions. Frames
 start at x offsets 0, 32, 64 and 96 and display at 64 × 64. Only walking loops.
@@ -524,7 +775,8 @@ promptly. Confirm that collisions, depth ordering and laser firing still work.
    if uninterrupted.
 2. Circle the zombie using WASD. Check both walk cycles, crisp frame boundaries,
    direction changes and pursuit when Andrew moves away again.
-3. For a vertical check, temporarily place the zombie at (0, 192) before F5.
+3. For a vertical check, temporarily set the first **Starting Positions**
+   entry on EnemySpawnManager to (0, 192) before F5.
    It should walk straight up while keeping its initial right-facing animation.
 4. Try a different **Speed** and **Stopping Distance**. Clear **Target** and
    confirm the zombie stays idle without errors. Restore the scene afterward.
@@ -541,7 +793,8 @@ position.
   in the Inspector. The default is 200 px/s.
 - `scripts/andrew.gd` reads the four `move_*` actions from `project.godot` using
   `Input.get_vector()`, which limits diagonal speed. Andrew remembers the last
-  horizontal facing direction across movement, hurt and death animations.
+  horizontal facing direction during vertical movement and idle, and uses
+  it for the death animation. Hit feedback leaves facing unchanged.
 - The AnimatedSprite2D uses `andrew_walk_left.png` and `andrew_walk_right.png`
   from `assets/sprites/player/andrew/`. Each 128 × 32 pixel-art sheet contains
   four horizontal 32 × 32 frames at x offsets 0, 32, 64 and 96. Both animations
@@ -559,6 +812,6 @@ position.
    facing the last horizontal direction.
 5. Move several screens away from the start. Check camera centering and sprite
    clarity. Enable **Debug > Visible Collision Shapes** to inspect foot placement.
-6. In `scenes/andrew.tscn`, select AnimatedSprite2D and preview both animations
+6. In `scenes/andrew.tscn`, select AnimatedSprite2D and preview both walk cycles
    in the SpriteFrames panel. Check that each cycles through four whole frames
    at 10 FPS without clipping or showing pixels from adjacent frames.

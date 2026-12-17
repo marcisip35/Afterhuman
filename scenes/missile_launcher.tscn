@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/missile_launcher.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/missile_launcher/missile_launcher_projectile_right.png" id="2_flight"]
+[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/missile_launcher/missile_launcher_explode.png" id="3_explode"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_flight0"]
+atlas = ExtResource("2_flight")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_flight1"]
+atlas = ExtResource("2_flight")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_flight2"]
+atlas = ExtResource("2_flight")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_flight3"]
+atlas = ExtResource("2_flight")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_explode0"]
+atlas = ExtResource("3_explode")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_explode1"]
+atlas = ExtResource("3_explode")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_explode2"]
+atlas = ExtResource("3_explode")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_explode3"]
+atlas = ExtResource("3_explode")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_missile_launcher"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_flight0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_flight1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_flight2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_flight3")
+}],
+"loop": true,
+"name": &"flight",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_explode0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_explode1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_explode2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_explode3")
+}],
+"loop": false,
+"name": &"explode",
+"speed": 12.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_missile"]
+radius = 6.0
+
+[node name="MissileLauncher" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+explosion_radius = 48.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+z_index = 1
+position = Vector2(0, -22)
+texture_filter = 1
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_missile_launcher")
+animation = &"flight"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_missile")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tactical_grenade.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/tactical_grenade/tactical_grenade_blink.png" id="2_blink"]
+[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/tactical_grenade/tactical_grenade_explode.png" id="3_explode"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink0"]
+atlas = ExtResource("2_blink")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink1"]
+atlas = ExtResource("2_blink")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink2"]
+atlas = ExtResource("2_blink")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink3"]
+atlas = ExtResource("2_blink")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink4"]
+atlas = ExtResource("2_blink")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink5"]
+atlas = ExtResource("2_blink")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink6"]
+atlas = ExtResource("2_blink")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink7"]
+atlas = ExtResource("2_blink")
+region = Rect2(112, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_explode0"]
+atlas = ExtResource("3_explode")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_explode1"]
+atlas = ExtResource("3_explode")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_explode2"]
+atlas = ExtResource("3_explode")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_explode3"]
+atlas = ExtResource("3_explode")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_tactical_grenade"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink7")
+}],
+"loop": true,
+"name": &"blink",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_explode0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_explode1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_explode2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_explode3")
+}],
+"loop": false,
+"name": &"explode",
+"speed": 12.0
+}]
+
+[node name="TacticalGrenade" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_tactical_grenade")
+animation = &"blink"
+autoplay = "blink"

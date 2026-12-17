@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://scripts/andrew.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/blue_laser.tscn" id="4_laser"]
 [ext_resource type="PackedScene" path="res://scenes/ground_shadow.tscn" id="5_shadow"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_walk_left.png" id="2_left"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_walk_right.png" id="3_right"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_hurt_left.png" id="6_hurt_left"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_hurt_right.png" id="7_hurt_right"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_die_left.png" id="8_die_left"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player/andrew/andrew_die_right.png" id="9_die_right"]
+[ext_resource type="PackedScene" path="res://scenes/tactical_grenade.tscn" id="6_grenade"]
+[ext_resource type="PackedScene" path="res://scenes/missile_launcher.tscn" id="7_missile"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/lucia/lucia_walk_left.png" id="2_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/lucia/lucia_walk_right.png" id="3_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/lucia/lucia_die_left.png" id="8_die_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/lucia/lucia_die_right.png" id="9_die_right"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_left0"]
 atlas = ExtResource("2_left")
@@ -40,38 +40,6 @@ region = Rect2(64, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_right3"]
 atlas = ExtResource("3_right")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_left0"]
-atlas = ExtResource("6_hurt_left")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_left1"]
-atlas = ExtResource("6_hurt_left")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_left2"]
-atlas = ExtResource("6_hurt_left")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_left3"]
-atlas = ExtResource("6_hurt_left")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_right0"]
-atlas = ExtResource("7_hurt_right")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_right1"]
-atlas = ExtResource("7_hurt_right")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_right2"]
-atlas = ExtResource("7_hurt_right")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hurt_right3"]
-atlas = ExtResource("7_hurt_right")
 region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_die_left0"]
@@ -144,40 +112,6 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hurt_left0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hurt_left1")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hurt_left2")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hurt_left3")
-}],
-"loop": false,
-"name": &"hurt_left",
-"speed": 16.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hurt_right0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hurt_right1")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hurt_right2")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hurt_right3")
-}],
-"loop": false,
-"name": &"hurt_right",
-"speed": 16.0
-}, {
-"frames": [{
-"duration": 1.0,
 "texture": SubResource("AtlasTexture_die_left0")
 }, {
 "duration": 1.0,
@@ -229,6 +163,8 @@ collision_mask = 4
 motion_mode = 1
 script = ExtResource("1_script")
 projectile_scene = ExtResource("4_laser")
+grenade_scene = ExtResource("6_grenade")
+missile_scene = ExtResource("7_missile")
 
 [node name="GroundShadow" parent="." instance=ExtResource("5_shadow")]
 position = Vector2(0, 8)
@@ -272,6 +208,18 @@ process_callback = 0
 wait_time = 3.0
 autostart = true
 
+[node name="GrenadeTimer" type="Timer" parent="."]
+process_callback = 0
+wait_time = 3.0
+autostart = true
+
+[node name="MissileTimer" type="Timer" parent="."]
+process_callback = 0
+wait_time = 5.0
+autostart = true
+
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animation_finished"]
 [connection signal="body_exited" from="ContactArea" to="." method="_on_contact_area_body_exited"]
 [connection signal="timeout" from="FireTimer" to="." method="_fire"]
+[connection signal="timeout" from="GrenadeTimer" to="." method="_drop_grenade"]
+[connection signal="timeout" from="MissileTimer" to="." method="_fire_missile"]

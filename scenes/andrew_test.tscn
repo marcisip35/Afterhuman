@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/enemy_spawn_manager.gd" id="3_spawner"]
 [ext_resource type="Script" path="res://scripts/andrew_test.gd" id="4_game"]
 [ext_resource type="PackedScene" path="res://scenes/developer_panel.tscn" id="5_panel"]
+[ext_resource type="PackedScene" path="res://scenes/heavy_zombie.tscn" id="6_heavy"]
 
 [node name="AndrewTest" type="Node2D"]
 y_sort_enabled = true
@@ -22,25 +23,11 @@ default_color = Color(1, 1, 1, 0.12)
 
 [node name="Andrew" parent="." instance=ExtResource("1_player")]
 
-[node name="GenericZombie" parent="." node_paths=PackedStringArray("target") instance=ExtResource("2_zombie")]
-position = Vector2(288, 96)
-target = NodePath("../Andrew")
-
-[node name="GenericZombie2" parent="." node_paths=PackedStringArray("target") instance=ExtResource("2_zombie")]
-position = Vector2(-384, 192)
-target = NodePath("../Andrew")
-
-[node name="GenericZombie3" parent="." node_paths=PackedStringArray("target") instance=ExtResource("2_zombie")]
-position = Vector2(-288, -240)
-target = NodePath("../Andrew")
-
-[node name="GenericZombie4" parent="." node_paths=PackedStringArray("target") instance=ExtResource("2_zombie")]
-position = Vector2(432, -192)
-target = NodePath("../Andrew")
-
 [node name="EnemySpawnManager" type="Node2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("3_spawner")
 enemy_scene = ExtResource("2_zombie")
+heavy_enemy_scene = ExtResource("6_heavy")
+starting_positions = PackedVector2Array(288, 96, -384, 192, -288, -240, 432, -192)
 target = NodePath("../Andrew")
 
 [node name="DeveloperPanel" parent="." node_paths=PackedStringArray("player", "spawn_manager") instance=ExtResource("5_panel")]

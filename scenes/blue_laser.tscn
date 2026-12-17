@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/laser.gd" id="1_laser"]
-[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/blue_laser_left.png" id="2_left"]
-[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/blue_laser_right.png" id="3_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/blue_laser/blue_laser_left.png" id="2_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/blue_laser/blue_laser_right.png" id="3_right"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_left0"]
 atlas = ExtResource("2_left")
