@@ -1,17 +1,103 @@
 # Afterhuman
 
-- **Latest completed chapter** — Chapter 03 — Arsenal
-- **Next planned chapter** — Chapter 04 — The World
+- **Latest completed chapter** — Chapter 04 — The World
+- **Next planned chapter** — Chapter 05 — Gameplay HUD
+- **Current playable test character** — Lucia
+
+## Roadmap
+
+| Chapter | Planned scope |
+| --- | --- |
+| Chapter 05 — Gameplay HUD | Elapsed timer, current stage and stage progress bar. Implementation has not started. |
+| Chapter 08 | Breakable crates, boxes and other interactive map props deferred from Chapter 04. |
+| Chapter 09 | Vials and random Passive rewards. |
+| Chapter 010 | Main menu implementation. |
 
 ## Chapter 04 — The World
 
-**Planned.** The chapter will introduce the Training Environment, a grey
-grid-like map. Implementation has not started.
+**Completed.** The project owner confirmed that TASK-032 and TASK-033
+passed all manual acceptance tests as one milestone.
+
+### TASK-032 and TASK-033 — Training Ground
+
+| Task | Status |
+| --- | --- |
+| TASK-032 | Completed |
+| TASK-033 | Completed |
+
+Acceptance covered the seeded Training Ground, reusable map generation,
+physical boundaries, camera tracking, enemy placement and missile detonation.
+
+#### Reusable map generation
+
+Open `scenes/andrew_test.tscn` and select **WorldMap → Config**. Duplicate
+`scenes/training_ground.tres` for another map and assign the copy here.
+The resource uses `scripts/map_config.gd`. Keep the WorldMap root unscaled
+and unrotated. Leave room for character sprites and spawn clearance.
+
+| MapConfig property | Accepted Training Ground default |
+| --- | --- |
+| Tileset Texture | `assets/sprites/maps/training_ground/training_ground_tileset.png` (160 × 32 px) |
+| Map Size | 64 × 64 cells |
+| Tile Size | 32 × 32 source pixels |
+| Tile Scale | 2, giving 64 × 64 world pixels per cell |
+| Tile Weights | 50, 20, 15, 10, 5 for tiles 0 through 4 |
+| Generation Seed | 1 |
+
+Use a tightly packed rectangular atlas with no margins or spacing. Its
+dimensions must divide evenly by Tile Size. Supply one nonnegative weight
+per tile, left to right and then top to bottom, with a positive total.
+Weights describe probabilities. Individual maps can vary from those ratios.
+
+`scripts/world_map.gd` builds a padded TileSetAtlasSource and fills one
+nearest-filtered TileMapLayer at Z −2 once per scene load. A local random
+generator keeps tile placement independent of enemy and combat rolls.
+The same seed and configuration reproduce the ground after every restart.
+Change the resource before loading the scene to generate a new layout.
+
+#### Boundaries, camera and spawns
+
+- Lucia starts at the center of the 4096 × 4096 px ground. The existing
+  Camera2D follows smoothly within its edges. An integer zoom keeps small
+  maps inside the viewport limits. The developer panel stays in screen space.
+- Four Environment walls block both enemy types and the player. The walls
+  sit 12 px inside each side, 52 px below the top and 4 px above the bottom
+  to keep sprites and the health bar visible above the foot colliders.
+- The spawn manager keeps enemy centers another 18 px inside the walls and
+  at least 64 px from characters. Initial spawns and replacements try the
+  perimeter 64 px outside the current view first. They then search the map,
+  favoring offscreen positions or distant clear ground when necessary.
+  If no spot is available the manager retries after one second. The default
+  population is four, with a 75% Generic and 25% Heavy chance per spawn.
+  Both developer controls remain available.
+
+#### Missile Launcher
+
+On launch, the missile keeps its direction and computes travel time to the
+first ground edge. Enemy contact, that edge or **Max Flight Time** on
+`scenes/missile_launcher.tscn` (3 s) triggers one explosion, whichever
+happens first. All paths share the animation, 10 HP per enemy and live
+blast radius (48 px by default). The cooldown remains 5 s by default.
+
+#### Passed manual checks retained for regression testing
+
+1. Press F5. Check Lucia starts centered. Move diagonally and inspect tile
+   edges for seams, blur or gaps during camera movement. Restart and compare
+   landmarks. Try a different seed and restore 1 afterward.
+2. Enable invincibility and walk to all four edges and corners. Verify the
+   camera stops at the ground edges, the walls hold and the panel stays fixed.
+3. Cycle the population through zero near a corner. Check both enemy types,
+   replacement placement, pursuit, contact damage and player pass-through.
+4. Watch missiles hit enemies. Set population to zero immediately after a
+   launch to force a miss. Test in open ground and toward the nearest edge.
+   Check for one blast, radius changes, damage and cleanup.
+5. Disable invincibility. Verify death, centered restart, saved developer
+   settings and all three Passives. Restore defaults after testing.
 
 ## Chapter 03 — Arsenal
 
-**Completed.** The project owner accepted Chapter 03 after TASK-031 passed
-manual integration testing.
+**Completed and checkpointed** at Git commit `85b3f60`. The project owner
+accepted Chapter 03 after TASK-031 passed manual integration testing.
 
 **Passives** activate automatically. Players activate **Skills** manually.
 
@@ -114,8 +200,8 @@ In `scenes/andrew_test.tscn`, EnemySpawnManager uses **Generic Weight**
 and **Heavy Weight** (75 and 25 by default). Each initial spawn, population
 increase and replacement rolls independently. A population of four can have
 any mix. If both weights are zero, the manager uses Generic Zombies.
-**Starting Positions** retains the original four world positions. Additional
-enemies and replacements use the existing offscreen placement rules.
+Chapter 04 replaces the four fixed starting positions with the same bounded
+placement rules used for replacements.
 
 **Living zombies** counts both types together. **Heavy spawn** sets the
 chance of a Heavy Zombie from 0% to 100% in one-point steps. The remainder
@@ -156,7 +242,7 @@ to isolate each one. Set each Timer's **Wait Time** independently.
 | --- | --- | --- | --- | --- | --- |
 | Blue Laser | FireTimer | 3 s | 10 HP | Single target | 500 px/s, 3 s lifetime |
 | Tactical Grenade | GrenadeTimer | 3 s | 10 HP | 64 px | 2 s fuse, final blink multiplier 4× |
-| Missile Launcher | MissileTimer | 5 s | 10 HP | 48 px | 350 px/s, 3 s lifetime |
+| Missile Launcher | MissileTimer | 5 s | 10 HP | 48 px | 350 px/s, 3 s maximum flight time |
 
 Edit damage, explosion radius, fuse, blink multiplier, speed and lifetime
 where applicable on the roots of `scenes/blue_laser.tscn`,
@@ -168,7 +254,8 @@ with the developer panel's session settings.
 - Blue Laser and Missile Launcher each pick a random living zombie on
   their own timeout. Both keep the initial direction and skip firing when
   no target exists. The missile rotates its looping flight sprite and
-  monitors only zombie bodies on layer 2. A miss expires without exploding.
+  monitors zombie bodies on layer 2. Since Chapter 04 a miss explodes
+  at the map edge or flight timeout.
 - Tactical Grenade drops at Andrew's ground position even with no targets.
   It stays there and blinks progressively faster until the fuse expires.
 - Both new Passives use `scripts/explosive.gd`. At detonation, each living
@@ -231,8 +318,8 @@ single horizontal row and nearest filtering. Adjust FPS in SpriteFrames.
    every 3 s, faster blinking, a blast 2 s later and no laser or missile.
 2. Enable only Missile Launcher and restore four zombies. Watch a launch
    every 5 s. Change direction to lead the zombies away from its path.
-   Check rotation, exhaust, straight travel, contact explosion and expiry
-   on a miss. Use the Remote tree to check cleanup.
+   Check rotation, exhaust, straight travel and one explosion on contact
+   or a miss. Use the Remote tree to check cleanup.
 3. Test each explosion separately with clustered enemies. Check for a
    single 10 per enemy in range. Verify lethal numbers and replacements
    after one hit on a Generic Zombie or two hits on a Heavy Zombie.
@@ -313,7 +400,7 @@ defaults to 0.30. The editor previews changes. `scripts/ground_shadow.gd` draws
 a black ellipse using Godot's cached drawing commands. It needs no texture,
 per-frame script, physics shape or targeting group.
 
-The grid draws at Z −2 and shadows at −1, below both character sprite layers.
+The ground draws at Z −2 and shadows at −1, below both character sprite layers.
 Zombie shadows leave the scene with their parent when disintegration finishes.
 Replacements inherit the component from the Generic Zombie scene.
 
@@ -433,7 +520,7 @@ disappear. The restart announcement remains visible when damage logging is off.
    have no floating number.
 2. Check each zombie ID independently. Each touching zombie should hit once
    per second. For simultaneous hits, temporarily set **Heavy Weight** to
-   zero and position the four Generic Zombies at
+   zero and use the Remote tree to position the four Generic Zombies at
    (28.25, 0), (−28.25, 0), (0, 28.25) and (0, −28.25) around Andrew.
    Expect 80 HP after the first four hits and 60 HP one second later.
 3. Restore the starting positions and weights. Move away from a zombie
@@ -452,7 +539,7 @@ disappear. The restart announcement remains visible when damage logging is off.
 **Completed.** Andrew and zombies exclude one
 another from their physical collision masks. Both keep their foot colliders
 and use `move_and_slide()`. Assign solid terrain to physics layer 3
-(`Environment`). The test scene has no permanent obstacles.
+(`Environment`). Chapter 04 uses this layer for the perimeter walls.
 
 | Object | Physics layer | Mask |
 | --- | --- | --- |
@@ -652,12 +739,9 @@ even during hurt. The zombie leaves `living_zombies` before emitting `died`.
 It ignores further damage and defers disabling the foot collider until safe.
 The sprite stays visible for the four death frames (0.4 s), then the node exits.
 
-`scripts/enemy_spawn_manager.gd` keeps the authored starting positions up to
-**Target Population**. On startup, after deaths and when the target changes,
-it reconciles the living count after physics. Replacements use **Enemy Scene**,
-pursue **Target** and share Andrew's Y-sorted parent. They start beyond the
-camera's visible rectangle in a random direction, at least 64 px from every
-character, including other replacements created in the same frame.
+`scripts/enemy_spawn_manager.gd` maintains **Target Population** on startup,
+after deaths and when the target changes. Replacements pursue **Target** and
+share the player's Y-sorted parent. See Chapter 04 for current placement rules.
 
 #### Manual checks for TASK-007
 
@@ -675,7 +759,7 @@ character, including other replacements created in the same frame.
 
 ### TASK-006 — Blue Laser firing and targeting
 
-The test scene places four Generic Zombies around Andrew. Each pursues him
+The Chapter 01 scene placed four Generic Zombies around Andrew. Each pursues him
 independently. Andrew's FireTimer **Wait Time** defaults to 3 seconds. Each
 timeout picks one random member of the `living_zombies` group, skipping nodes
 queued for deletion. An empty group produces no shot. Dying zombies leave the
@@ -770,14 +854,12 @@ promptly. Confirm that collisions, depth ordering and laser firing still work.
 
 ### Manual checks for TASK-003 and TASK-004
 
-1. Press F5. Leave Andrew still. `GenericZombie` starts at (288, 96), walks up
-   and left. Since TASK-010, it stops at contact after about 3.4 seconds
-   if uninterrupted.
+1. Press F5. Leave the player still. Watch a Generic Zombie approach from
+   offscreen and stop at contact if uninterrupted.
 2. Circle the zombie using WASD. Check both walk cycles, crisp frame boundaries,
    direction changes and pursuit when Andrew moves away again.
-3. For a vertical check, temporarily set the first **Starting Positions**
-   entry on EnemySpawnManager to (0, 192) before F5.
-   It should walk straight up while keeping its initial right-facing animation.
+3. For a vertical check, use the Remote tree to place a zombie at (0, 192)
+   with the player at the origin. It should walk up and retain its facing.
 4. Try a different **Speed** and **Stopping Distance**. Clear **Target** and
    confirm the zombie stays idle without errors. Restore the scene afterward.
 5. Enable **Debug > Visible Collision Shapes** to check the foot collider.
@@ -807,7 +889,7 @@ position.
 2. Hold A, then switch to W or S. Andrew should keep walking facing left.
    Repeat with D and confirm he keeps facing right.
 3. Try WA, WD, SA and SD. Check horizontal facing, smooth looping and equal
-   travel speed in straight and diagonal movement against the 96 px grid.
+   travel speed in straight and diagonal movement against the 64 px tiles.
 4. Release the keys after walking each way. Confirm Andrew stops on frame 0
    facing the last horizontal direction.
 5. Move several screens away from the start. Check camera centering and sprite

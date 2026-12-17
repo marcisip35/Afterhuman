@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/map_config.gd" id="1_config"]
+[ext_resource type="Texture2D" path="res://assets/sprites/maps/training_ground/training_ground_tileset.png" id="2_tiles"]
+
+[resource]
+script = ExtResource("1_config")
+tileset_texture = ExtResource("2_tiles")
+map_size = Vector2i(64, 64)
+tile_size = Vector2i(32, 32)
+tile_scale = 2
+tile_weights = PackedFloat32Array(50, 20, 15, 10, 5)
+generation_seed = 1
