@@ -74,8 +74,8 @@ func _run() -> void:
 	var bar: ProgressBar = hud.get_node("%StageProgress")
 	_watch(timer)
 	_check(hud.get_node("%Clock").text == "00:00", "Initial clock")
-	_check(hud.get_node("%Level").text == "LV. 1" and hud.get_node("%XP").text == "0 XP"
-		and hud.get_node("%XPProgress").value == 0, "XP placeholder")
+	_check(hud.get_node("%Level").text == "LV. 1" and hud.get_node("%XP").text == "0 / 100 XP"
+		and hud.get_node("%XPProgress").value == 0, "Initial XP")
 	await process_frame
 	await process_frame
 	_check_layout(hud, panel)

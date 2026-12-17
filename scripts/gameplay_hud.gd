@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 @export var run_timer: RunTimer
+@export var progression: Progression
 
 @onready var clock: Label = %Clock
 @onready var stage_label: Label = %Stage
@@ -10,10 +11,20 @@ var _displayed_second := -1
 
 
 func _ready() -> void:
+	progression.changed.connect(_refresh_xp)
+	_refresh_xp()
 	run_timer.updated.connect(_refresh)
 	run_timer.stage_changed.connect(_show_stage)
 	_show_stage(run_timer.current_stage)
 	_refresh()
+
+
+func _refresh_xp() -> void:
+	%Level.text = "LV. %d" % progression.level
+	%Vials.text = "VIALS %d" % progression.vials
+	var needed := progression.required
+	%XP.text = "%d / %d XP" % [progression.xp, needed] if needed else "MAX"
+	%XPProgress.value = float(progression.xp) / needed if needed else 1.0
 
 
 func _show_stage(stage: int) -> void:

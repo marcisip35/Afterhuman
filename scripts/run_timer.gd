@@ -28,7 +28,12 @@ func _process(delta: float) -> void:
 
 func next_stage() -> void:
 	if is_processing() and can_process() and current_stage < STAGE_COUNT:
-		_advance_to(current_stage * STAGE_SECONDS)
+		jump_to(current_stage * STAGE_SECONDS)
+
+
+func jump_to(seconds: float) -> void:
+	if is_processing() and can_process() and seconds > elapsed:
+		_advance_to(seconds)
 
 
 func _advance_to(seconds: float) -> void:

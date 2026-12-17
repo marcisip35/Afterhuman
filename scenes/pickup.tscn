@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/pickups/vial_pickup.png" id="vial"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pickups/xp_orb_pickup.png" id="xp_orb"]
+
+[sub_resource type="AtlasTexture" id="vial_0"]
+atlas = ExtResource("vial")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="vial_1"]
+atlas = ExtResource("vial")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="vial_2"]
+atlas = ExtResource("vial")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="vial_3"]
+atlas = ExtResource("vial")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="xp_orb_0"]
+atlas = ExtResource("xp_orb")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="xp_orb_1"]
+atlas = ExtResource("xp_orb")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="xp_orb_2"]
+atlas = ExtResource("xp_orb")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="xp_orb_3"]
+atlas = ExtResource("xp_orb")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="Idle"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("vial_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("vial_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("vial_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("vial_3")
+}],
+"loop": true,
+"name": &"vial_idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("xp_orb_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("xp_orb_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("xp_orb_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("xp_orb_3")
+}],
+"loop": true,
+"name": &"xp_orb_idle",
+"speed": 6.0
+}]
+
+[sub_resource type="CircleShape2D" id="Circle"]
+radius = 8.0
+
+[node name="Pickup" type="Area2D" groups=["pickups"]]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = SubResource("Idle")
+animation = &"vial_idle"

@@ -231,3 +231,41 @@ unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Next Stage"
+
+[node name="Tools" type="GridContainer" parent="Panel/Rows"]
+layout_mode = 2
+columns = 2
+
+[node name="AddXP" type="Button" parent="Panel/Rows/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Add XP +10"
+
+[node name="ForceLevel" type="Button" parent="Panel/Rows/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Force Level Up"
+
+[node name="SpawnOrb" type="Button" parent="Panel/Rows/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Spawn XP Orb"
+
+[node name="SpawnVial" type="Button" parent="Panel/Rows/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Spawn Vial"
+
+[node name="Unlock" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Jump to Heavy unlock"

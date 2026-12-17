@@ -11,6 +11,10 @@
 [ext_resource type="Script" path="res://scripts/run_timer.gd" id="9_timer"]
 [ext_resource type="PackedScene" path="res://scenes/gameplay_hud.tscn" id="10_hud"]
 
+[ext_resource type="Script" path="res://scripts/progression.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/drop_manager.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/spawn_schedule.gd" id="13"]
+
 [node name="AndrewTest" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("4_game")
@@ -20,19 +24,36 @@ config = ExtResource("8_training")
 
 [node name="Andrew" parent="." instance=ExtResource("1_player")]
 
-[node name="EnemySpawnManager" type="Node2D" parent="." node_paths=PackedStringArray("target")]
+[node name="Progression" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("11")
+player = NodePath("../Andrew")
+
+[node name="DropManager" type="Node" parent="." node_paths=PackedStringArray("progression")]
+script = ExtResource("12")
+progression = NodePath("../Progression")
+
+[node name="SpawnSchedule" type="Node" parent="." node_paths=PackedStringArray("timer", "manager")]
+script = ExtResource("13")
+timer = NodePath("../RunTimer")
+manager = NodePath("../EnemySpawnManager")
+
+[node name="EnemySpawnManager" type="Node2D" parent="." node_paths=PackedStringArray("target", "schedule", "drops")]
 script = ExtResource("3_spawner")
 enemy_scene = ExtResource("2_zombie")
 heavy_enemy_scene = ExtResource("6_heavy")
 target = NodePath("../Andrew")
+schedule = NodePath("../SpawnSchedule")
+drops = NodePath("../DropManager")
 
 [node name="RunTimer" type="Node" parent="."]
 script = ExtResource("9_timer")
 
-[node name="GameplayHUD" parent="." node_paths=PackedStringArray("run_timer") instance=ExtResource("10_hud")]
+[node name="GameplayHUD" parent="." node_paths=PackedStringArray("run_timer", "progression") instance=ExtResource("10_hud")]
+progression = NodePath("../Progression")
 run_timer = NodePath("../RunTimer")
 
-[node name="DeveloperPanel" parent="." node_paths=PackedStringArray("player", "spawn_manager", "run_timer") instance=ExtResource("5_panel")]
+[node name="DeveloperPanel" parent="." node_paths=PackedStringArray("player", "spawn_manager", "run_timer", "progression") instance=ExtResource("5_panel")]
+progression = NodePath("../Progression")
 player = NodePath("../Andrew")
 spawn_manager = NodePath("../EnemySpawnManager")
 run_timer = NodePath("../RunTimer")

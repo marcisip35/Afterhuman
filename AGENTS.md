@@ -1,21 +1,169 @@
 # Afterhuman
 
-- **Overall progress** — 25/50 tasks (50%)
-- **Latest completed chapter** — Chapter 05 — Gameplay HUD
-- **Next planned chapter** — Chapter 06 — Progression
+- **Overall progress** — 33/49 tasks (67.35%)
+- **Chapters completed** — 6/10
+- **Latest completed chapter** — Chapter 06 — Progression (8/8 tasks)
+- **Next planned chapter** — Chapter 07 — Evolution
 - **Current playable test character** — Lucia
 
-## Provisional roadmap
+## Roadmap
 
-| Chapter | Planned scope |
+| Chapter | Title |
 | --- | --- |
-| Chapter 06 — Progression | Vial drops (50% chance per enemy), XP orb drops, pickups, XP progression and character stat upgrades. |
-| Chapter 08 | Breakable crates, boxes and other interactive map props deferred from Chapter 04. |
-| Chapter 010 | Main menu and character selection UI. |
-| Later chapters | Random treasure drops (1% chance), stage-based treasure rewards and associated reward UI. |
+| 07 | Evolution |
+| 08 | Ground Zero |
+| 09 | Survival |
+| 010 | First Playable |
 
-Expand the enemy and Passive rosters before adding treasure rewards or
-Passive upgrades. Their chapter assignments remain provisional.
+Chapter 07 plans 12 additional enemies, 10 additional automatic Passives,
+developer testing controls and combat balancing across a full run.
+The Chapter 06 scheduler has 11 empty slots. The unlock timing for the
+twelfth additional enemy remains open.
+
+Character selection, hero unlocks, hero loadouts and manually activated
+Skills are deferred until after Chapter 010.
+
+## Chapter 06 — Progression
+
+**Completed and manually accepted.** The project owner confirmed all
+eight tasks from PLAN-06-01 through PLAN-06-08 passed manual acceptance.
+
+The accepted systems cover animated Vial and XP orb pickups, collection
+and run inventory, XP progression and HUD integration, character stat
+progression, enemy population scaling, the enemy unlock scheduler and
+dynamic enemy spawn distribution.
+
+Chapter 06 replaces the static XP display and changes the previous fixed
+population and immediate Heavy availability. Earlier checks describe their
+original milestones. Lucia remains the test character.
+
+### Run progression and drops
+
+Open `scenes/andrew_test.tscn`. Progression, DropManager and SpawnSchedule
+are per-run nodes. Reloading clears pickups, progression, bonuses and ramp
+increases. Only explicit developer settings survive automatic restarts.
+
+- **DropManager** rolls independently on each registered enemy's death.
+  A Vial has a 15% chance and an XP orb has a 50% chance. Both can drop.
+  Reducing population never rolls loot. Walk over either Area2D to collect
+  once. Drops stay until collected or the scene reloads. Vials only count
+  toward the run total, available as `Progression.vials` for Chapter 09.
+  Each orb awards 10 XP.
+- **Progression** starts at level 1 with zero XP and Vials. The next cost
+  is `round(initial_xp * growth ^ (level - 1))` with defaults 100 and 2.
+  Each cost doubles from 100 XP for level 2 to 25,600 XP for level 10.
+  Reaching the cap takes 51,100 XP in total.
+  Overflow carries over. At level 10 the full bar reads MAX and further
+  XP is discarded. `total_xp` counts credited XP only. The bottom HUD
+  shows level, current XP / cost and Vials. Listen to `changed` and
+  `leveled_up(level)` for future UI. Tune exports in `scripts/progression.gd`
+  or on the Progression node. Each level adds 5 maximum and current HP
+  (preserving missing HP), 3 px/s speed and 1 damage to each newly
+  created attack. Existing projectiles retain their launch damage.
+
+### Pickup artwork
+
+| Sheet | Looping animation |
+| --- | --- |
+| `assets/sprites/pickups/vial_pickup.png` | `vial_idle` |
+| `assets/sprites/pickups/xp_orb_pickup.png` | `xp_orb_idle` |
+
+Each transparent 128 × 32 PNG contains four 32 × 32 frames at horizontal
+offsets 0, 32, 64 and 96. In `scenes/pickup.tscn`, select Sprite
+(AnimatedSprite2D) and edit each animation's FPS in SpriteFrames.
+Both loops default to 6 FPS with nearest filtering at native scale.
+The 8 px collection radius follows the visible artwork inside the padding.
+
+### Spawn schedule
+
+SpawnSchedule uses RunTimer gameplay time. Every ten seconds the target
+rises by 2 in stages 1–2, 3 in stages 3–5 and 4 in stages 6–7. Tune
+Interval and Increments in stage order. A boundary tick uses the new stage.
+At 20:00 scaling stops and replacements continue. Living zombies edits
+set a new baseline at the current tick. Zero suspends growth until raised.
+Reloading starts at tick zero with the Inspector population or the saved
+manual override. Automatic increases never overwrite that setting.
+
+Next Stage and Jump to Heavy unlock use the same calculation as natural
+play. SpawnSchedule sums all ten-second ticks after the baseline through
+the destination, including a tick exactly at the boundary. EnemySpawnManager
+fills vacancies using its normal clearance, map bounds and retry rules.
+With four initial enemies and no overrides the targets are as follows.
+
+| Time | 01:00 | 03:00 | 06:00 | 09:00 | 12:00 | 15:00 | 18:00 | 20:00 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Living target | 16 | 40 | 77 | 131 | 185 | 240 | 312 | 360 |
+
+Late-run crowd performance needs playtesting. The ramp has no hard cap.
+
+Generic is available at 00:00. Heavy unlocks at 01:00. EnemySpawnManager's
+75 Generic and 25 Heavy weights give Heavy a 25% chance per new spawn
+from then on, including later stages. Heavy spawn can override the ratio
+for testing. The scheduler rolls Heavy first, then divides the remaining
+probability among Generic and unlocked future types. Unlocks affect future
+rolls only.
+SpawnSchedule → Unlocks contains one empty EnemyUnlock slot for Stage 2
+(03:00) and two each for stages 3–7. Assign Scene, Stage and Weight for
+future enemies following the existing zombie interface and living_zombies
+group. Empty entries are ignored. No additional enemies, treasure, Passive
+upgrade choices, end screens or menus are included.
+
+### Dynamic Enemy Spawn Distribution
+
+To tune the accepted distribution settings in
+`scenes/andrew_test.tscn`, select EnemySpawnManager → Distribution.
+
+| Setting | Default | Effect |
+| --- | ---: | --- |
+| Replenish Interval | 0.08 s | Add at most one enemy per interval, rounded up to a physics tick. |
+| Minimum Distance | 320 px | Minimum distance from the player's current position. |
+| Spawn Depth | 420 px | Extra random distance beyond the minimum or the padded view edge. |
+| Recycle Distance | 1400 px | Relocate living enemies beyond this distance only while offscreen. |
+
+The panel shows the target. Initial arrivals, replacements and Next Stage
+catch-up fill vacancies gradually. Lowering the target retires excess
+enemies on the next physics tick. No spawn locations are queued.
+Each attempt uses Lucia's latest position and the current camera rectangle.
+Directions rotate around the full circle with random variation. The manager
+prefers points beyond a 64 px camera margin. It checks the map bounds,
+64 px enemy spacing and an 18 px foot radius against Environment bodies
+on physics layer 3. A wider search can place a new enemy at a distant
+visible point if hidden candidates fail. If no safe location is found,
+the manager retries on a later interval.
+
+Recycling moves the same living enemy to a safe offscreen position inside
+the recycle distance. It retains identity, type and HP, with no death,
+replacement roll, Vial or XP. If no hidden point is available, the enemy
+stays where it is. This replaces the original Chapter 04 placement rules.
+
+### Validation and passed manual checks retained for regression testing
+
+Godot 4.8 headless suites passed. Run each after importing the project
+with `godot --headless --fixed-fps 60 --script res://tests/chapter_06.gd`
+and the equivalent command for `chapter_05.gd`. Chapter 06 checks paced
+arrivals, accelerated catch-up to 360, movement and angular coverage,
+obstacles, bounds, recycling without rewards and death replacements.
+
+For manual distribution testing, enable invincibility, skip a stage and
+run in a straight line, then turn and approach a corner. Check arrivals
+ahead and to either side, gradual replenishment and no visible recycling.
+Use the Remote tree to compare living counts to the target after catch-up.
+Set the target to zero and verify arrivals stop.
+
+1. Press F5. Check level 1, 0 / 100 XP, 0 Vials and four staggered Generics.
+   Enable invincibility. Watch population increase to six after 10 seconds.
+   Set Heavy spawn to 100%. Use Jump to Heavy unlock to verify Heavy
+   arrivals. Use Next Stage to check the targets above before editing
+   population. Verify the next increase ten seconds after each jump,
+   including +3 in Stage 3 and +4 in Stage 6.
+2. Observe kills and drops. Set population to zero, use Spawn XP Orb and
+   Spawn Vial, then walk over each. Check the HUD updates only once per
+   pickup. Resize and move to inspect the HUD and developer panel.
+3. Use Add XP +10 and Force Level Up to check costs, carryover, health,
+   speed and damage in the Remote inspector. Check MAX at level 10.
+4. Restore enemies, leave a pickup and disable invincibility. Verify the
+   new run resets all progression and relocks Heavy. Check developer
+   settings persist. Stop and press F5 again for defaults.
 
 ## Chapter 05 — Gameplay HUD
 

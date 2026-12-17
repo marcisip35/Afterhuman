@@ -20,6 +20,7 @@ const HURT_TINT_DURATION := 0.15
 @export var missile_launcher_enabled := true
 @export var missile_scene: PackedScene
 
+var damage_bonus := 0
 var is_dead: bool = false
 var invincible: bool = false
 var _facing_left := false
@@ -42,6 +43,14 @@ func _ready() -> void:
 	_update_health_bar(current_health, max_health)
 	if log_damage:
 		print("[Andrew] Health: %d/%d" % [current_health, max_health])
+
+
+func apply_level_gain(hp: int, movement: float, damage: int) -> void:
+	max_health += hp
+	current_health += hp
+	speed += movement
+	damage_bonus += damage
+	health_changed.emit(current_health, max_health)
 
 
 func _update_health_bar(health: int, maximum: int) -> void:
@@ -157,6 +166,7 @@ func _drop_grenade() -> void:
 		return
 
 	var grenade := grenade_scene.instantiate()
+	grenade.damage += damage_bonus
 	get_parent().add_child(grenade)
 	grenade.global_position = global_position
 
@@ -174,5 +184,6 @@ func _fire_at_random_enemy(shot_scene: PackedScene) -> void:
 
 	var target: Node2D = candidates.pick_random()
 	var shot = shot_scene.instantiate()
+	shot.damage += damage_bonus
 	get_parent().add_child(shot)
 	shot.launch(global_position, target.global_position)

@@ -108,4 +108,11 @@ show_percentage = false
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-text = "0 XP"
+text = "0 / 100 XP"
+
+[node name="Vials" type="Label" parent="Experience/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 1, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+text = "VIALS 0"

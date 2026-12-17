@@ -6,6 +6,7 @@ static var _settings := {}
 @export var player: CharacterBody2D
 @export var spawn_manager: Node2D
 @export var run_timer: RunTimer
+@export var progression: Progression
 
 @onready var population: SpinBox = %Population
 @onready var heavy_percent: HSlider = %HeavyPercent
@@ -14,6 +15,14 @@ static var _settings := {}
 
 
 func _ready() -> void:
+	%AddXP.pressed.connect(progression.add_xp.bind(10))
+	%ForceLevel.pressed.connect(progression.force_level)
+	%SpawnOrb.pressed.connect(_spawn_item.bind(false))
+	%SpawnVial.pressed.connect(_spawn_item.bind(true))
+	%Unlock.pressed.connect(run_timer.jump_to.bind(spawn_manager.schedule.heavy_unlock))
+	run_timer.updated.connect(_update_unlock)
+	_update_unlock()
+	spawn_manager.schedule.population_changed.connect(_show_population)
 	%NextStage.pressed.connect(run_timer.next_stage)
 	run_timer.stage_changed.connect(_update_next_stage)
 	_update_next_stage(run_timer.current_stage)
@@ -25,6 +34,9 @@ func _ready() -> void:
 	cooldown.value = player.fire_timer.wait_time
 	invincible.button_pressed = player.invincible
 
+	population.get_line_edit().focus_exited.connect(func():
+		_show_population.call_deferred(spawn_manager.target_population)
+	)
 	population.value_changed.connect(_set_population)
 	heavy_percent.value_changed.connect(_set_heavy_percent)
 	cooldown.value_changed.connect(_set_cooldown)
@@ -79,13 +91,33 @@ func _bind_radius(slider: HSlider, label: Label, scene: PackedScene) -> void:
 	)
 
 
+func _show_population(value: int) -> void:
+	if not population.get_line_edit().has_focus():
+		population.set_value_no_signal(value)
+
+
+func _update_unlock() -> void:
+	if not %Unlock.disabled and run_timer.elapsed >= spawn_manager.schedule.heavy_unlock:
+		%Unlock.disabled = true
+		%Unlock.text = "Heavy unlocked"
+
+
+func _spawn_item(vial: bool) -> void:
+	if not player.is_dead:
+		var offset := Vector2(-64 if vial else 64, 0)
+		var point := player.global_position + offset
+		if not spawn_manager.spawn_bounds.has_point(point):
+			point = player.global_position - offset
+		spawn_manager.drops.spawn(point, vial)
+
+
 func _update_next_stage(stage: int) -> void:
 	%NextStage.disabled = stage >= RunTimer.STAGE_COUNT
 
 
 func _set_population(value: float) -> void:
 	_settings["population"] = int(value)
-	spawn_manager.target_population = int(value)
+	spawn_manager.schedule.set_population(int(value))
 
 
 func _set_heavy_percent(value: float) -> void:
