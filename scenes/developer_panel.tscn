@@ -225,3 +225,9 @@ custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 text = "5.0 s"
 horizontal_alignment = 2
+
+[node name="NextStage" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Next Stage"

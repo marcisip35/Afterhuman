@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/heavy_zombie.tscn" id="6_heavy"]
 [ext_resource type="PackedScene" path="res://scenes/world_map.tscn" id="7_map"]
 [ext_resource type="Resource" path="res://scenes/training_ground.tres" id="8_training"]
+[ext_resource type="Script" path="res://scripts/run_timer.gd" id="9_timer"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay_hud.tscn" id="10_hud"]
 
 [node name="AndrewTest" type="Node2D"]
 y_sort_enabled = true
@@ -24,8 +26,15 @@ enemy_scene = ExtResource("2_zombie")
 heavy_enemy_scene = ExtResource("6_heavy")
 target = NodePath("../Andrew")
 
-[node name="DeveloperPanel" parent="." node_paths=PackedStringArray("player", "spawn_manager") instance=ExtResource("5_panel")]
+[node name="RunTimer" type="Node" parent="."]
+script = ExtResource("9_timer")
+
+[node name="GameplayHUD" parent="." node_paths=PackedStringArray("run_timer") instance=ExtResource("10_hud")]
+run_timer = NodePath("../RunTimer")
+
+[node name="DeveloperPanel" parent="." node_paths=PackedStringArray("player", "spawn_manager", "run_timer") instance=ExtResource("5_panel")]
 player = NodePath("../Andrew")
 spawn_manager = NodePath("../EnemySpawnManager")
+run_timer = NodePath("../RunTimer")
 
 [connection signal="died" from="Andrew" to="." method="_on_andrew_died"]

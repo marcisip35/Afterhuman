@@ -1,17 +1,81 @@
 # Afterhuman
 
-- **Latest completed chapter** — Chapter 04 — The World
-- **Next planned chapter** — Chapter 05 — Gameplay HUD
+- **Overall progress** — 25/50 tasks (50%)
+- **Latest completed chapter** — Chapter 05 — Gameplay HUD
+- **Next planned chapter** — Chapter 06 — Progression
 - **Current playable test character** — Lucia
 
-## Roadmap
+## Provisional roadmap
 
 | Chapter | Planned scope |
 | --- | --- |
-| Chapter 05 — Gameplay HUD | Elapsed timer, current stage and stage progress bar. Implementation has not started. |
+| Chapter 06 — Progression | Vial drops (50% chance per enemy), XP orb drops, pickups, XP progression and character stat upgrades. |
 | Chapter 08 | Breakable crates, boxes and other interactive map props deferred from Chapter 04. |
-| Chapter 09 | Vials and random Passive rewards. |
-| Chapter 010 | Main menu implementation. |
+| Chapter 010 | Main menu and character selection UI. |
+| Later chapters | Random treasure drops (1% chance), stage-based treasure rewards and associated reward UI. |
+
+Expand the enemy and Passive rosters before adding treasure rewards or
+Passive upgrades. Their chapter assignments remain provisional.
+
+## Chapter 05 — Gameplay HUD
+
+**TASK-034 and TASK-035 completed and manually accepted.** The project
+owner confirmed that all 13 manual acceptance checks passed.
+
+### TASK-034 — Run timer and stage tracking
+
+`scenes/andrew_test.tscn` owns one RunTimer per run. The controller in
+`scripts/run_timer.gd` accumulates gameplay delta in seconds and inherits
+the scene tree's pause behavior. Read `elapsed`, `current_stage` (1–7),
+`stage_elapsed`, `stage_duration` and `stage_progress` (0–1) from this node.
+Stages 1–6 last 180 seconds each. Stage 7 lasts 120 seconds.
+
+- The controller emits `stage_changed(stage: int)` at 03:00, 06:00, 09:00,
+  12:00, 15:00 and 18:00. Each transition starts at zero stage progress.
+  A frame crossing a boundary carries its remaining time into the new stage.
+- `updated` refreshes the HUD after time advances. At 20:00 the clock
+  stops at 1200 seconds with Stage 7 full and emits `run_completed` once.
+  Movement, combat and spawning continue.
+- The developer panel calls `next_stage()` on the same controller. It jumps
+  to the next boundary through the normal transition path. The button
+  disables in Stage 7 and during death.
+- `scripts/andrew_test.gd` stops the clock on `died`. The existing reload
+  after `death_animation_finished` creates a fresh clock. Only the original
+  eight developer settings persist across runs.
+
+### TASK-035 — Current-stage progress bar and HUD integration
+
+`scenes/gameplay_hud.tscn` is a separate CanvasLayer with anchored native
+controls. `scripts/gameplay_hud.gd` reads RunTimer to display whole elapsed
+seconds as MM:SS, the stage number and a thin cyan progress bar. The top
+panel stays centered while the camera moves or zooms. The bottom panel
+spans half the viewport width. Its Level, XP and XPProgress controls are
+static placeholders showing LV. 1, 0 XP and an empty bar with purple fill
+configured for future use. No XP, loot or rewards are awarded.
+
+### Automated checks
+
+After importing the project in Godot 4.8, run
+`godot --headless --fixed-fps 60 --script res://tests/chapter_05.gd`.
+Headless checks passed for all 72,000 simulated 60 Hz ticks, stage signals,
+skips, pause, final clamping, HUD values, resize anchors, developer panel
+clearance, death and two automatic reloads. Check rendering manually.
+
+### Passed manual checks retained for regression testing
+
+1. Press F5. Check 00:00, STAGE 01 / 07, an empty cyan track and the XP
+   placeholder. Move Lucia, resize the window and inspect both panels for
+   readability and clearance from the developer controls.
+2. Enable invincibility. Watch 02:59 roll into 03:00 and verify the stage
+   changes and progress resets. Try Next Stage partway through a stage.
+   Check the new time, label, empty bar and resumed timing.
+3. Reach Stage 7 at 18:00. Verify Next Stage disables, the bar is half full
+   at 19:00 and stays full at 20:00. Keep moving and check that enemies,
+   all three Passives and the original developer controls still work.
+4. Disable invincibility and let Lucia die. Verify the clock freezes during
+   the fall. Check the restart at 00:00 with Stage 1, an enabled button,
+   full health, saved developer settings and unchanged XP. Stop and press
+   F5 again to restore defaults.
 
 ## Chapter 04 — The World
 

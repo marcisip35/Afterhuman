@@ -5,6 +5,7 @@ static var _settings := {}
 
 @export var player: CharacterBody2D
 @export var spawn_manager: Node2D
+@export var run_timer: RunTimer
 
 @onready var population: SpinBox = %Population
 @onready var heavy_percent: HSlider = %HeavyPercent
@@ -13,6 +14,11 @@ static var _settings := {}
 
 
 func _ready() -> void:
+	%NextStage.pressed.connect(run_timer.next_stage)
+	run_timer.stage_changed.connect(_update_next_stage)
+	_update_next_stage(run_timer.current_stage)
+	player.died.connect(func() -> void: %NextStage.disabled = true)
+
 	population.value = spawn_manager.target_population
 	heavy_percent.value = spawn_manager.heavy_percentage()
 	%HeavyPercentValue.text = "%d%%" % heavy_percent.value
@@ -71,6 +77,10 @@ func _bind_radius(slider: HSlider, label: Label, scene: PackedScene) -> void:
 			child.set_blast_radius(slider.value)
 		slider.value_changed.connect(child.set_blast_radius)
 	)
+
+
+func _update_next_stage(stage: int) -> void:
+	%NextStage.disabled = stage >= RunTimer.STAGE_COUNT
 
 
 func _set_population(value: float) -> void:
