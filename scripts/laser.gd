@@ -7,6 +7,7 @@ extends Area2D
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var direction: Vector2
+var damage_resolver: Callable
 
 
 func launch(origin: Vector2, destination: Vector2) -> void:
@@ -32,4 +33,4 @@ func _on_body_entered(body: Node2D) -> void:
 	if is_queued_for_deletion() or not body.is_in_group(&"living_zombies"):
 		return
 	queue_free()
-	body.take_damage(damage)
+	body.take_damage(damage_resolver.call() if damage_resolver.is_valid() else damage)

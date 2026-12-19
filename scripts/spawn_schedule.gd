@@ -7,19 +7,29 @@ signal population_changed(value: int)
 @export var manager: Node2D
 @export_range(1, 60) var interval := 10
 @export var increments: Array[int] = [2, 2, 3, 3, 3, 4, 4]
-@export var heavy_unlock := 60.0
-@export var unlocks: Array[EnemyUnlock] = _default_unlocks()
+@export_range(0, 100, 1, "suffix:%") var runner_percentage := 10
+@export var unlocks: Array[EnemyUnlock] = [
+	EnemyUnlock.new(EnemyUnlock.Kind.GENERIC, 0, 0),
+	EnemyUnlock.new(EnemyUnlock.Kind.HEAVY, 0, 60),
+	EnemyUnlock.new(EnemyUnlock.Kind.GENERIC, 1, 180),
+	EnemyUnlock.new(EnemyUnlock.Kind.HEAVY, 1, 240),
+	EnemyUnlock.new(EnemyUnlock.Kind.GENERIC, 2, 360),
+	EnemyUnlock.new(EnemyUnlock.Kind.HEAVY, 2, 420),
+	EnemyUnlock.new(EnemyUnlock.Kind.GENERIC, 3, 540),
+	EnemyUnlock.new(EnemyUnlock.Kind.HEAVY, 3, 600),
+	EnemyUnlock.new(EnemyUnlock.Kind.RUNNER, 0, 720),
+	EnemyUnlock.new(EnemyUnlock.Kind.RUNNER, 1, 780),
+	EnemyUnlock.new(EnemyUnlock.Kind.RUNNER, 2, 900),
+	EnemyUnlock.new(EnemyUnlock.Kind.RUNNER, 3, 1080),
+]
 
-
-func _default_unlocks() -> Array[EnemyUnlock]:
-	var slots: Array[EnemyUnlock] = []
-	for stage in range(2, RunTimer.STAGE_COUNT + 1):
-		for index in (1 if stage == 2 else 2):
-			var entry := EnemyUnlock.new()
-			entry.stage = stage
-			entry.resource_name = "Stage %d / Enemy %d" % [stage, index + 1]
-			slots.append(entry)
-	return slots
+var heavy_unlock: float:
+	get:
+		var first := INF
+		for entry in unlocks:
+			if entry and entry.archetype == EnemyUnlock.Kind.HEAVY:
+				first = minf(first, entry.seconds)
+		return first
 
 var _base_population: int
 var _base_tick := 0
@@ -56,17 +66,25 @@ func _update() -> void:
 		population_changed.emit(count)
 
 
-func choose(generic: PackedScene, heavy: PackedScene, generic_weight: int, heavy_weight: int) -> PackedScene:
-	# Reserve the Heavy probability before splitting the remaining pool.
-	var combined := generic_weight + heavy_weight
-	if heavy and timer.elapsed >= heavy_unlock and combined > 0:
-		if randi_range(1, combined) <= heavy_weight:
-			return heavy
-	var total := generic_weight
-	var chosen := generic
+func eligible() -> Array:
+	# Read absolute gameplay time so jumps and normal ticks share every unlock.
+	var pools := [[], [], []]
 	for entry in unlocks:
-		if entry and entry.scene and timer.current_stage >= entry.stage:
-			total += entry.weight
-			if randi_range(1, total) <= entry.weight:
-				chosen = entry.scene
-	return chosen
+		if entry and timer.elapsed >= entry.seconds:
+			pools[entry.archetype].append(entry)
+	return pools
+
+
+func choose(heavy_percent: float) -> EnemyUnlock:
+	var pools := eligible()
+	var heavy: Array = pools[EnemyUnlock.Kind.HEAVY]
+	var runners: Array = pools[EnemyUnlock.Kind.RUNNER]
+	var generic: Array = pools[EnemyUnlock.Kind.GENERIC]
+	# Reserve Heavy first, then take Runner's share from the remaining percentage.
+	var roll := randf() * 100.0
+	var heavy_share := 0.0 if heavy.is_empty() else heavy_percent
+	if not heavy.is_empty() and (roll < heavy_share or heavy_share >= 100.0):
+		return heavy.pick_random()
+	if not runners.is_empty() and roll < heavy_share + runner_percentage:
+		return runners.pick_random()
+	return generic.pick_random() if not generic.is_empty() else null

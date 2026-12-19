@@ -19,6 +19,8 @@ const SPRITE_MARGIN := 64.0
 @export_range(0, 1000, 1, "or_greater", "suffix:px") var spawn_depth := 420.0
 @export_range(64, 4000, 1, "or_greater", "suffix:px") var recycle_distance := 1400.0
 
+var spawn_rate := 1.0
+var test_enemy: EnemyUnlock
 var spawn_bounds: Rect2
 var _next_zombie_id := 1
 var _spawn_wait := 0.0
@@ -47,8 +49,16 @@ func set_heavy_percentage(percent: int) -> void:
 	generic_weight = 100 - heavy_weight
 
 
-func _pick_enemy_scene() -> PackedScene:
-	return schedule.choose(enemy_scene, heavy_enemy_scene, generic_weight, heavy_weight)
+func _pick_enemy() -> EnemyUnlock:
+	return test_enemy if test_enemy else schedule.choose(heavy_percentage())
+
+
+func retire_to(desired: int) -> void:
+	# Developer retirement never fires death signals or awards loot.
+	var living := get_tree().get_nodes_in_group(&"living_zombies")
+	for i in range(desired, living.size()):
+		living[i].remove_from_group(&"living_zombies")
+		living[i].queue_free()
 
 
 func _register(enemy: Node2D) -> void:
@@ -60,31 +70,39 @@ func _register(enemy: Node2D) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target) or not enemy_scene or not spawn_bounds.has_area():
 		return
-	_spawn_wait -= delta
+	# Scale only the vacancy timer. Preserve fractional time between attempts.
+	_spawn_wait -= delta * spawn_rate
 	_recycle_wait -= delta
 	var desired := maxi(0, target_population)
 	var count := get_tree().get_node_count_in_group(&"living_zombies")
+	if count >= desired:
+		# Never bank spawns while full.
+		_spawn_wait = maxf(0.0, _spawn_wait)
 	if count > desired:
-		var living := get_tree().get_nodes_in_group(&"living_zombies")
-		for i in range(desired, count):
-			living[i].remove_from_group(&"living_zombies")
-			living[i].queue_free()
+		retire_to(desired)
 		return
 
-	var replenish := count < desired and _spawn_wait <= 0.0
+	var replenish := spawn_rate > 0.0 and count < desired and _spawn_wait <= 0.0
 	if not replenish and (_recycle_wait > 0.0 or count == 0):
 		return
 	var view := get_canvas_transform().affine_inverse() * get_viewport_rect()
 	var hidden_edge := view.grow(SPRITE_MARGIN)
-	if replenish:
-		_spawn_wait = replenish_interval
+	while replenish:
+		_spawn_wait += replenish_interval
 		var point := _spawn_position(hidden_edge, false)
-		if point.is_finite():
-			var enemy := _pick_enemy_scene().instantiate()
-			enemy.target = target
-			_register(enemy)
-			enemy.position = get_parent().to_local(point)
-			get_parent().add_child(enemy, true)
+		if not point.is_finite():
+			_spawn_wait = replenish_interval
+			break
+		var entry := _pick_enemy()
+		if not entry:
+			break
+		var enemy := entry.instantiate(enemy_scene, heavy_enemy_scene)
+		enemy.target = target
+		_register(enemy)
+		enemy.position = get_parent().to_local(point)
+		get_parent().add_child(enemy, true)
+		count += 1
+		replenish = count < desired and _spawn_wait <= 0.0
 
 	if _recycle_wait <= 0.0:
 		_recycle_wait = 0.1

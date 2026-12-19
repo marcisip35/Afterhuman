@@ -34,7 +34,7 @@ func _compare_ramps(timer: RunTimer, panel: Node, manager: Node2D) -> void:
 		timer._process(0.01)
 		natural._process(10)
 		_check(manager.target_population == reference.target_population, "First tick after skip")
-		_check(manager._pick_enemy_scene() == manager.heavy_enemy_scene, "Heavy remains unlocked")
+		_check(manager._pick_enemy().archetype == EnemyUnlock.Kind.HEAVY, "Heavy remains unlocked")
 	timer.jump_to(1200)
 	while natural.elapsed < 1200:
 		natural._process(10)
@@ -90,7 +90,7 @@ func _run() -> void:
 	var panel := current_scene.get_node("DeveloperPanel")
 	var hud := current_scene.get_node("GameplayHUD")
 	var slots: Array = manager.schedule.unlocks
-	_check(slots.size() == 11 and slots[0].stage == 2 and slots[10].stage == 7, "Future slots")
+	_check(slots.size() == 12 and slots[0].seconds == 0 and slots[11].seconds == 1080, "Enemy schedule")
 	_check(manager.heavy_percentage() == 25 and manager.schedule.heavy_unlock == 60, "Heavy defaults")
 	_check(drops.vial_chance == 0.15 and drops.orb_chance == 0.50 and drops.orb_xp == 10, "Drop defaults")
 	_check(progress.required == 100 and progress.level_cap == 10, "XP defaults")
@@ -100,13 +100,13 @@ func _run() -> void:
 	timer._process(0.01)
 	_check(manager.target_population == 6 and panel.population.value == 6, "Ramp")
 	timer._process(49.99)
-	_check(manager._pick_enemy_scene() == manager.enemy_scene, "Heavy locked")
+	_check(manager._pick_enemy().id == "generic_zombie_a", "Heavy locked")
 	timer._process(0.01)
-	_check(manager._pick_enemy_scene() == manager.heavy_enemy_scene, "Heavy unlocked")
+	_check(manager._pick_enemy().id == "heavy_zombie_a", "Heavy unlocked")
 	_compare_ramps(timer, panel, manager)
-	player.fire_timer.stop()
-	player.grenade_timer.stop()
-	player.missile_timer.stop()
+	for passive_timer in player.passive_timers():
+		passive_timer.stop()
+	player.orbital_blades_enabled = false
 	for i in 12:
 		await physics_frame
 	var partial := get_node_count_in_group("living_zombies")
@@ -152,7 +152,9 @@ func _run() -> void:
 	progress.add_xp(295)
 	_check(progress.level == 3 and progress.xp == 5 and progress.total_xp == 305 and progress.required == 400, "XP overflow")
 	_check(hud.get_node("%XP").text == "5 / 400 XP" and is_equal_approx(hud.get_node("%XPProgress").value, 5.0 / 400), "Overflow bar")
-	_check(player.max_health == 110 and player.current_health == 100 and player.speed == 206, "Stats")
+	_check(player.max_health == 100 and player.current_health == 90 and player.speed == 200 and player.damage_bonus == 0, "Leveling leaves combat stats unchanged")
+	panel.get_node("%TacticalGrenade").button_pressed = true
+	panel.get_node("%MissileLauncher").button_pressed = true
 	player._drop_grenade()
 	player._fire()
 	player._fire_missile()
@@ -160,7 +162,7 @@ func _run() -> void:
 	for child in current_scene.get_children():
 		if "damage" in child:
 			shots += 1
-			_check(child.damage == 12, "Damage")
+			_check(child.damage == 10, "No level damage bonus")
 	_check(shots == 3, "All Passives")
 	panel.get_node("%ForceLevel").pressed.emit()
 	_check(progress.level == 4, "Developer level")
@@ -208,9 +210,9 @@ func _run() -> void:
 	_check(get_nodes_in_group("pickups").is_empty() and get_first_node_in_group("living_zombies").scene_file_path.ends_with("/generic_zombie.tscn"), "World reset")
 	manager = current_scene.get_node("EnemySpawnManager")
 	timer = current_scene.get_node("RunTimer")
-	_check(manager.target_population == 1, "Restored developer baseline")
+	_check(manager.target_population == 4, "Restored default baseline")
 	timer._process(10)
-	_check(manager.target_population == 3, "Fresh scaling after restart")
+	_check(manager.target_population == 6, "Fresh scaling after restart")
 	current_scene.get_node("DeveloperPanel").population.value = 0
 	timer.next_stage()
 	_check(manager.target_population == 0, "Zero suspends scaling across skips")

@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/generic_zombie.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ground_shadow.tscn" id="8_shadow"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_walk_left.png" id="2_left"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_walk_right.png" id="3_right"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_hurt_left.png" id="4_hurt_left"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_hurt_right.png" id="5_hurt_right"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_die_left.png" id="6_die_left"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_die_right.png" id="7_die_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_a/generic_zombie_walk_left.png" id="2_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_a/generic_zombie_walk_right.png" id="3_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_a/generic_zombie_hurt_left.png" id="4_hurt_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_a/generic_zombie_hurt_right.png" id="5_hurt_right"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_a/generic_zombie_die_left.png" id="6_die_left"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/generic_zombie/generic_zombie_a/generic_zombie_die_right.png" id="7_die_right"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_left0"]
 atlas = ExtResource("2_left")

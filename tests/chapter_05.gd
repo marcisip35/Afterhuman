@@ -114,8 +114,8 @@ func _run() -> void:
 	timer = current_scene.get_node("RunTimer")
 	panel = current_scene.get_node("DeveloperPanel")
 	_check(timer.elapsed == 0 and timer.current_stage == 1, "Fresh run")
-	_check(not panel.get_node("%NextStage").disabled and panel.get_node("%Population").value == 2,
-		"Button resets and developer settings persist")
+	_check(not panel.get_node("%NextStage").disabled and panel.get_node("%Population").value == 4,
+		"Button and population reset")
 	timer._process(180.0)
 	_check(current_scene.get_node("GameplayHUD/%Clock").text == "03:00", "Natural HUD update")
 	current_scene.get_node("Andrew").take_damage(100)

@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/tactical_grenade.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/tactical_grenade/tactical_grenade_blink.png" id="2_blink"]
-[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/tactical_grenade/tactical_grenade_explode.png" id="3_explode"]
+[ext_resource type="Texture2D" path="res://assets/sprites/passives/tactical_grenade/tactical_grenade_blink.png" id="2_blink"]
+[ext_resource type="Texture2D" path="res://assets/sprites/passives/tactical_grenade/tactical_grenade_explode.png" id="3_explode"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_blink0"]
 atlas = ExtResource("2_blink")
@@ -101,7 +101,7 @@ animations = [{
 "speed": 12.0
 }]
 
-[node name="TacticalGrenade" type="Node2D"]
+[node name="TacticalGrenade" type="Node2D" groups=["weapons"]]
 script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

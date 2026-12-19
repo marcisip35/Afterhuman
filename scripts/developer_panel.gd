@@ -1,24 +1,43 @@
 extends CanvasLayer
 
-# Store overrides only for this game session, across gameplay scene reloads.
-static var _settings := {}
-
 @export var player: CharacterBody2D
 @export var spawn_manager: Node2D
 @export var run_timer: RunTimer
 @export var progression: Progression
 
+var _last_second := -1
+var _unlocked := 0
+
 @onready var population: SpinBox = %Population
 @onready var heavy_percent: HSlider = %HeavyPercent
-@onready var cooldown: SpinBox = %Cooldown
 @onready var invincible: CheckBox = %Invincible
 
 
+func _fit_panel() -> void:
+	$Panel.offset_bottom = minf(480.0, get_viewport().get_visible_rect().size.y * 0.70)
+
+
 func _ready() -> void:
+	get_viewport().size_changed.connect(_fit_panel)
+	_fit_panel()
+	%Tabs.get_tab_bar().focus_mode = Control.FOCUS_NONE
+	player.health_changed.connect(_show_health)
+	_show_health(player.current_health, player.max_health)
 	%AddXP.pressed.connect(progression.add_xp.bind(10))
 	%ForceLevel.pressed.connect(progression.force_level)
 	%SpawnOrb.pressed.connect(_spawn_item.bind(false))
 	%SpawnVial.pressed.connect(_spawn_item.bind(true))
+	%EnemyChoice.add_item("Scheduled enemies")
+	for entry in spawn_manager.schedule.unlocks:
+		if entry:
+			%EnemyChoice.add_item(entry.id.capitalize())
+			%EnemyChoice.set_item_metadata(%EnemyChoice.item_count - 1, entry)
+	%EnemyChoice.item_selected.connect(func(index: int) -> void:
+		spawn_manager.test_enemy = %EnemyChoice.get_item_metadata(index)
+	)
+	%SpawnRate.value_changed.connect(_set_spawn_rate)
+	_set_spawn_rate(%SpawnRate.value)
+	%Refill.pressed.connect(spawn_manager.retire_to.bind(0))
 	%Unlock.pressed.connect(run_timer.jump_to.bind(spawn_manager.schedule.heavy_unlock))
 	run_timer.updated.connect(_update_unlock)
 	_update_unlock()
@@ -31,64 +50,34 @@ func _ready() -> void:
 	population.value = spawn_manager.target_population
 	heavy_percent.value = spawn_manager.heavy_percentage()
 	%HeavyPercentValue.text = "%d%%" % heavy_percent.value
-	cooldown.value = player.fire_timer.wait_time
 	invincible.button_pressed = player.invincible
 
 	population.get_line_edit().focus_exited.connect(func():
 		_show_population.call_deferred(spawn_manager.target_population)
 	)
-	population.value_changed.connect(_set_population)
+	population.value_changed.connect(func(value: float): spawn_manager.schedule.set_population(int(value)))
 	heavy_percent.value_changed.connect(_set_heavy_percent)
-	cooldown.value_changed.connect(_set_cooldown)
-	invincible.toggled.connect(_set_invincible)
-
-	population.value = _settings.get("population", population.value)
-	heavy_percent.value = _settings.get("heavy_percent", heavy_percent.value)
-	cooldown.value = _settings.get("cooldown", cooldown.value)
-	invincible.button_pressed = _settings.get("invincible", invincible.button_pressed)
-
-	_bind_cooldown(%GrenadeCooldown, %GrenadeCooldownValue, player.grenade_timer)
-	_bind_cooldown(%MissileCooldown, %MissileCooldownValue, player.missile_timer)
-	_bind_radius(%GrenadeRadius, %GrenadeRadiusValue, player.grenade_scene)
-	_bind_radius(%MissileRadius, %MissileRadiusValue, player.missile_scene)
+	invincible.toggled.connect(func(enabled: bool): player.invincible = enabled)
+	%Passives.setup(player)
 
 
-func _bind_cooldown(slider: HSlider, label: Label, timer: Timer) -> void:
-	slider.value = _settings.get(slider.name, timer.wait_time)
-	label.text = "%.1f s" % slider.value
-	if _settings.has(slider.name):
-		player.set_passive_cooldown(timer, slider.value)
-	slider.value_changed.connect(func(value: float) -> void:
-		_settings[slider.name] = value
-		label.text = "%.1f s" % value
-		player.set_passive_cooldown(timer, value)
-	)
+func _show_health(current: int, maximum: int) -> void:
+	%Health.text = "%d / %d HP" % [current, maximum]
 
 
-func _bind_radius(slider: HSlider, label: Label, scene: PackedScene) -> void:
-	if not scene:
-		slider.editable = false
-		label.text = "—"
+func _process(_delta: float) -> void:
+	if not %Enemies.is_visible_in_tree():
 		return
+	var active := get_tree().get_node_count_in_group(&"living_zombies")
+	%EnemyStats.text = "Active %d  /  Target %d\nUnlocked variants %d / %d" % [
+		active, spawn_manager.target_population, _unlocked, %EnemyChoice.item_count - 1
+	]
 
-	# Read the authored radius without adding a projectile to the world.
-	var example = scene.instantiate()
-	slider.value = _settings.get(slider.name, example.explosion_radius)
-	example.free()
-	label.text = "%d px" % slider.value
-	slider.value_changed.connect(func(value: float) -> void:
-		_settings[slider.name] = value
-		label.text = "%d px" % value
-	)
 
-	# Godot drops each signal connection when the projectile is freed.
-	player.get_parent().child_entered_tree.connect(func(child: Node) -> void:
-		if child.scene_file_path != scene.resource_path:
-			return
-		if _settings.has(slider.name):
-			child.set_blast_radius(slider.value)
-		slider.value_changed.connect(child.set_blast_radius)
-	)
+func _set_spawn_rate(value: float) -> void:
+	spawn_manager.spawn_rate = value
+	%SpawnRateValue.text = String.num(value, 2) + "×"
+	%Refill.disabled = value == 0.0
 
 
 func _show_population(value: int) -> void:
@@ -97,6 +86,14 @@ func _show_population(value: int) -> void:
 
 
 func _update_unlock() -> void:
+	# Unlocks use whole gameplay seconds, including jumps across several stages.
+	var second := floori(run_timer.elapsed)
+	if second == _last_second:
+		return
+	_last_second = second
+	_unlocked = 0
+	for pool in spawn_manager.schedule.eligible():
+		_unlocked += pool.size()
 	if not %Unlock.disabled and run_timer.elapsed >= spawn_manager.schedule.heavy_unlock:
 		%Unlock.disabled = true
 		%Unlock.text = "Heavy unlocked"
@@ -115,32 +112,16 @@ func _update_next_stage(stage: int) -> void:
 	%NextStage.disabled = stage >= RunTimer.STAGE_COUNT
 
 
-func _set_population(value: float) -> void:
-	_settings["population"] = int(value)
-	spawn_manager.schedule.set_population(int(value))
-
-
 func _set_heavy_percent(value: float) -> void:
-	_settings["heavy_percent"] = int(value)
 	%HeavyPercentValue.text = "%d%%" % value
 	spawn_manager.set_heavy_percentage(int(value))
-
-
-func _set_cooldown(value: float) -> void:
-	_settings["cooldown"] = value
-	player.set_laser_cooldown(value)
-
-
-func _set_invincible(enabled: bool) -> void:
-	_settings["invincible"] = enabled
-	player.invincible = enabled
 
 
 func _input(event: InputEvent) -> void:
 	# Commit the edit before a movement key can become part of the number.
 	if event is InputEventKey and event.pressed:
 		var focus := get_viewport().gui_get_focus_owner()
-		if focus == population.get_line_edit() or focus == cooldown.get_line_edit():
+		if focus is LineEdit and is_ancestor_of(focus):
 			for action in [&"move_left", &"move_right", &"move_up", &"move_down"]:
 				if event.is_action(action):
 					focus.release_focus()

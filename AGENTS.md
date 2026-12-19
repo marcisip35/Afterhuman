@@ -1,9 +1,10 @@
 # Afterhuman
 
-- **Overall progress** — 33/49 tasks (67.35%)
+- **Overall progress** — 36/49 tasks (73.47%)
 - **Chapters completed** — 6/10
 - **Latest completed chapter** — Chapter 06 — Progression (8/8 tasks)
-- **Next planned chapter** — Chapter 07 — Evolution
+- **Current chapter** — Chapter 07 — Evolution, in progress
+- **Chapter 07 progress** — 3/4 tasks (75%). TASK-041 remains pending.
 - **Current playable test character** — Lucia
 
 ## Roadmap
@@ -15,13 +16,353 @@
 | 09 | Survival |
 | 010 | First Playable |
 
-Chapter 07 plans 12 additional enemies, 10 additional automatic Passives,
-developer testing controls and combat balancing across a full run.
-The Chapter 06 scheduler has 11 empty slots. The unlock timing for the
-twelfth additional enemy remains open.
+Chapter 07 covers 12 enemy designs across three archetypes, an initial
+roster of 10 automatic Passives, developer testing controls and combat
+balancing across a full run.
 
 Character selection, hero unlocks, hero loadouts and manually activated
 Skills are deferred until after Chapter 010.
+
+## Asset naming
+
+Use lowercase snake_case for asset folders and filenames. Keep the word
+`variant` out of asset paths. Original sprite filenames have no letter
+suffix. Subsequent versions append `_b`, `_c`, `_d` and so on.
+Use the parent folder name as the prefix except for A enemy sheets below.
+A single sheet can match the folder exactly. Append actions and directions
+with underscores when applicable. Passive artwork belongs under
+`assets/sprites/passives/<passive_name>/`.
+
+All 12 enemy visual designs are available under `assets/sprites/enemies/`.
+Generic Zombie, Heavy Zombie and Runner each have four designs (A–D).
+Use `<archetype>/<archetype>_<letter>/` for enemy folders. For example,
+`generic_zombie/generic_zombie_a/generic_zombie_walk_left.png` and
+`heavy_zombie/heavy_zombie_b/heavy_zombie_b_hurt_right.png`.
+The supplied Runner A folder has two underscores, as in
+`runner/runner__a/runner_run_left.png`. Its gameplay ID is `runner_a`.
+Runner B–D follow the standard pattern, e.g. `runner/runner_c/runner_c_run_left.png`.
+
+## Chapter 07 — Evolution
+
+**Intermediate checkpoint.** The project owner manually accepted the
+12-enemy roster, seven additional automatic Passives, three-tab developer
+panel and automatic enemy spawn rate slider. TASK-041 remains pending.
+Chapter 07 is still in progress.
+Passive upgrades, reward selection and icons belong to Chapter 09.
+
+### TASK-038 — Enemy Expansion
+
+**Completed and manually accepted.** The unlock schedule uses
+elapsed gameplay time. Contact damage is per hit, immediately on contact
+and then every second. Stats below apply at every stage and player level.
+
+| Enemy ID | Unlock | HP | Speed (px/s) | Contact (HP) |
+| --- | --- | ---: | ---: | ---: |
+| `generic_zombie_a` | 00:00 | 10 | 80 | 5 |
+| `heavy_zombie_a` | 01:00 | 20 | 80 | 10 |
+| `generic_zombie_b` | 03:00 | 20 | 80 | 5 |
+| `heavy_zombie_b` | 04:00 | 40 | 80 | 10 |
+| `generic_zombie_c` | 06:00 | 40 | 80 | 5 |
+| `heavy_zombie_c` | 07:00 | 80 | 80 | 10 |
+| `generic_zombie_d` | 09:00 | 80 | 80 | 5 |
+| `heavy_zombie_d` | 10:00 | 160 | 80 | 10 |
+| `runner_a` | 12:00 | 20 | 160 | 10 |
+| `runner_b` | 13:00 | 40 | 160 | 10 |
+| `runner_c` | 15:00 | 80 | 160 | 10 |
+| `runner_d` | 18:00 | 160 | 160 | 10 |
+
+In `scenes/andrew_test.tscn`, edit **SpawnSchedule → Unlocks** to change
+an EnemyUnlock's archetype, tier or start time in seconds. Each entry
+creates a fresh body from the Generic or Heavy scene. Runner uses Generic
+movement, collision and hurt behavior with 20 base HP and twice Generic
+speed and contact damage. Only maximum HP scales within each archetype,
+by 1×, 2×, 4× or 8× before health initialization. The Remote inspector's
+`enemy_id` identifies the design and `zombie_id` identifies the individual.
+
+| Elapsed time | Generic | Heavy | Runner |
+| --- | ---: | ---: | ---: |
+| 00:00 to before 01:00 | 100% | 0% | 0% |
+| 01:00 to before 12:00 | 75% | 25% | 0% |
+| 12:00 onward | 65% | 25% | 10% |
+
+Each vacancy rolls the archetype first, then uniformly selects one of
+its unlocked designs. For example, from 10:00 each Heavy has a 6.25%
+chance per new spawn. Heavy spawn reserves its configured percentage
+once unlocked. SpawnSchedule → Runner Percentage takes up to 10 points
+by default from the remaining allocation once Runners unlock. Next Stage
+uses the same elapsed-time pools. Existing enemies keep their design and
+HP through unlocks and recycling. The ten-second population ramp, staggered
+placement and independent 15% Vial and 50% XP rolls remain unchanged.
+
+Each sheet contains four horizontal 32 × 32 frames at nearest filtering.
+Generic and Runner use 2× scale, Heavy 2.4×. EnemyUnlock caches SpriteFrames
+per design. Walk and run loop at 6 FPS, hurt plays once at 16 FPS, death
+once at 10 FPS. Heavy A has no hurt sheets and retains its red flash.
+Heavy B–D also play hurt frames while moving. Death removes the enemy from
+targeting immediately and frees the body after the last frame. All designs
+inherit BUG-001. Only turn when pursuit and actual horizontal motion agree
+outside the 12 px/s deadzone. Preserve facing when stopped or blocked.
+
+#### Developer testing tabs
+
+**Manually accepted**, including the automatic spawn rate slider.
+
+The top-right `TabContainer` keeps all three pages alive during gameplay.
+Switching tabs preserves controls, scroll positions, active effects and timers.
+Each page scrolls vertically as needed. These run-scoped settings supersede
+the older session persistence described in previous chapter checkpoints.
+
+| Tab | Tools |
+| --- | --- |
+| Passives | All ten checkboxes, enabled count, Enable All, Disable All, attack Solo buttons and collapsible attack settings. |
+| Player | Live HP, Invincible, Add XP +10, Force Level Up, Spawn XP Orb, Spawn Vial and Next Stage. |
+| Enemies | Active and target population, scheduled unlock count, target editor, spawn rate, enemy choice, Refill, Heavy spawn and Jump to Heavy unlock. |
+
+**Automatic spawning** adjusts the vacancy timer from 0× to 3× in 0.25×
+steps. At 1× the default interval is 0.08 seconds. For positive rates the
+interval is Replenish Interval divided by the multiplier. The manager carries
+fractional time between physics ticks. It accrues no backlog at the cap.
+The same placement and archetype rules apply to initial arrivals, replacements
+and stage catch-up. Actual arrivals require vacancies and safe ground.
+
+At 0× the manager pauses new arrivals and disables Refill. Living enemies
+keep moving, attacking and recycling. The target ramp and scheduled unlocks
+continue. The unlock count always reports the scheduled pool, including
+while testing a single design. Setting **Target population** to zero instead
+retires all living enemies without loot and suspends population growth.
+
+New runs, including automatic restarts, clear **all** developer overrides.
+Defaults are Blue Laser alone, authored passive tuning, invincibility off,
+four target enemies, Scheduled enemies, Heavy spawn 25% and spawn rate 1×.
+
+#### Testing TASK-038
+
+1. In Enemies, set Target population to a small positive number. Choose
+   any enemy from Scheduled enemies to override future spawns even at 00:00.
+   Press **Refill** to retire living enemies without drops and repopulate at
+   the selected rate. Selection alone leaves the current crowd intact.
+2. Disable all Passives to check pursuit, wall and crowd facing and contact.
+   Re-enable Blue Laser to inspect both hurt directions and death cleanup.
+3. Set the rate to 0×. Choose **Scheduled enemies**, then use Player →
+   Next Stage. Return to Enemies and check that the target and unlock count
+   have advanced. Compare arrival rates at 0.5×, 1×, 2× and 3× with a large
+   target and Refill. Verify the active count never exceeds the target.
+4. Restart and check the defaults above. Only Generic A should be unlocked.
+5. After import run `godot --headless --fixed-fps 60 --script res://tests/developer_tabs.gd`
+   to check every slider step, tab state and reset. Repeat with
+   `res://tests/enemy_expansion.gd` and `res://tests/enemy_facing.gd` for
+   the 12 designs, unlock boundaries, distribution, contact and movement.
+
+### TASK-039 — Seven additional automatic Passives
+
+**Completed and manually accepted.** Tesla Arc, Cryo Pulse, Orbital Blades,
+Red Laser, Bio Healing, Mechanical Enhancements and Speed Boots bring the
+roster to ten. Acceptance includes Tesla Arc's 40 → 44 → 40 HP response
+when Mechanical Enhancements is toggled on and off.
+
+#### Checkbox-only Passives
+
+- Bio Healing uses BioHealingTimer. Enabling starts a full five seconds of
+  gameplay time. Each timeout restores 1 HP up to maximum and updates the
+  health bar. Disabling or dying stops the timer. Healing cannot revive Lucia.
+- Mechanical Enhancements is a single checkbox. The five `weapons`
+  (Blue Laser, Red Laser, Tactical Grenade, Missile Launcher and Orbital
+  Blades) go from 10 to 11 HP. Tesla Arc is a `mechanical` ability and
+  goes from 40 to 44 HP. Cryo Pulse stays at zero.
+  `Andrew.resolve_damage()` adds the flat bonus (default zero), then
+  applies 1.10 once and rounds for either eligible group while enabled.
+  Each hit or detonation checks the current toggle, including shots in
+  flight and grenades during their fuse. Disabling restores normal damage.
+  The legacy property forwards to the same flag. Base damage never changes.
+- Speed Boots multiply normalized movement by base speed × 1.10 each
+  physics tick (200 → 220 px/s). Toggling never changes the base speed.
+- All three reuse the existing panel and require no artwork or effects.
+
+### Character leveling until Chapter 09
+
+XP, levels, the cap and the HUD continue to update. Neither XP pickups nor
+Force Level Up grant damage, movement speed, maximum HP or healing.
+Keep stat upgrades deferred until Chapter 09. The former Chapter 06
+`apply_level_gain()` call added 1 damage on each level, even with every
+Passive disabled. It was removed along with the HP and speed grants.
+
+With no explicit bonuses, Blue Laser, Red Laser, Orbital Blades, Tactical
+Grenade and Missile Launcher each deal 10 HP at every level. Tesla Arc
+deals 40 HP. Cryo Pulse deals zero and creates no damage number.
+The Chapter 07 suite checks actual HP loss and displayed labels at
+levels 1, 2, 3 and 10.
+
+### Orbital Blades and Red Laser
+
+**Manually accepted.** Lucia remains the playable test character.
+
+Every new run, including an automatic restart, starts with Blue Laser
+alone (1/10). The player starts only equipped timers. The panel reads the
+new player's flags, so previous checkbox choices never equip a Passive
+on restart. Numeric developer overrides also reset. Reload
+clears old instances, contact history and elapsed cooldowns.
+
+| Weapon | Base damage | Timing | Other defaults |
+| --- | --- | --- | --- |
+| Orbital Blades | 10 per new contact | 1 revolution/s | 1 blade, 100 px orbit, 16.8 px hit radius |
+| Red Laser | 10 per enemy | 3 s cooldown, 3 s maximum lifetime | 900 px/s, 600 px targeting range, 4.8 px tip radius |
+
+- Edit Blade Count on Andrew in `scenes/andrew.tscn`. Each blade is a
+  child of the player with its own angular offset and contact set.
+  Each new contact deals one hit. Continuous overlap deals no further
+  hits. The blade tracks which enemies still overlap at the end of each
+  physics step, so separation permits an immediate hit on re-entry.
+  There is no per-enemy cooldown. Hits never interrupt the orbit.
+  Disabling removes all blades and re-enabling starts fresh orbits.
+- RedLaserTimer uses the same nearest living target search as Tesla.
+  If no target is in range, that interval produces no shot. The projectile
+  keeps its launch direction, rotates the right-facing trail and pierces
+  enemies beyond its targeting range. Each projectile records which enemy
+  IDs it has hit. It expires at the first map edge or lifetime limit.
+- `scripts/swept_weapon.gd` checks a capsule covering the contact point's
+  entire physics step against zombie bodies. Both attacks use the shared
+  damage handler for overkill numbers. Pausing freezes motion
+  and cooldowns. Reloading clears all attack instances and hit histories.
+- Tune damage and hit radius on the roots of `scenes/orbital_blades.tscn`
+  and `scenes/red_laser.tscn`. Set Red Laser lifetime there and cooldown
+  on RedLaserTimer. Both AnimatedSprite2D roots use a fixed 1.2× scale
+  with nearest filtering. The original PNGs and atlas frames are unchanged.
+  The sweep uses the base radii (14 px and 4 px) times the sprite scale
+  once per instance. Restarting never compounds the scale.
+- Sprite scale affects only visuals and collision. The blade samples flat
+  bonuses at contact and Red Laser captures them at launch. Both check
+  Mechanical Enhancements at contact.
+
+| Source sheet | Dimensions | Frames | Playback |
+| --- | --- | --- | --- |
+| `assets/sprites/passives/orbital_blades/orbital_blade.png` | 128 × 32 | 4 × 32×32 | Loop at 12 FPS |
+| `assets/sprites/passives/red_laser/red_laser.png` | 256 × 16 | 4 × 64×16 | Loop at 16 FPS |
+
+#### Accepted regression checks
+
+1. Solo Orbital Blades. Move and turn. Check one revolution per second,
+   continuous spin and one hit per uninterrupted contact. Raise orbit speed
+   to verify rapid repeat hits on separate passes. Try changing radius,
+   then disable the blade and verify it disappears.
+2. Solo Red Laser. Line up enemies, check nearest aim, a single 10 per
+   target and a moving trail. Vary speed, cooldown and range. Check misses
+   expire and shots disappear at map edges.
+3. Enable all seven attacks. Verify the list scrolls independently and damage stays
+   constant after leveling. Disable Blue Laser and die. Check that only Blue
+   Laser starts on reload, with no leftover blades or shots. Enable the
+   blade again and check the default 100 px radius before editing it.
+
+### Tesla Arc and Cryo Pulse
+
+**Manually accepted by the project owner.** Lucia remains the playable
+test character. No acquisition, upgrade choices, treasures or Skills
+are active.
+
+| Passive | Physics timer | Cooldown | Damage | Area |
+| --- | --- | --- | --- | --- |
+| Tesla Arc | TeslaTimer | 3 s | 40 HP base | Nearest living enemy within 480 px |
+| Cryo Pulse | CryoTimer | 5 s | 0 HP | All living enemies within 160 px |
+
+Set the default checkboxes and Timer wait times in `scenes/andrew.tscn`.
+The roots of `scenes/tesla_arc.tscn` and `scenes/cryo_pulse.tscn` define
+damage, range, radius and slow parameters. Tesla uses the shared attack
+damage calculation. Cryo uses its configured flat
+damage at every level. At zero it skips damage, hurt animations and hit
+flashes entirely. Its damage field remains available for future upgrades.
+
+- Tesla Arc skips intervals without an eligible target. It applies one
+  hit and follows the two endpoints visually until the animation ends.
+  There is no chaining or splash damage.
+- Cryo Pulse samples ground positions once at activation, including the
+  boundary. It plays even with no targets. Survivors slow by 40% for
+  1 second (80 to 48 px/s by default). Another pulse refreshes the
+  duration. Generic hurt still interrupts pursuit while the slow expires
+  normally. The Heavy red flash takes priority, then the remaining slow
+  shows light blue. Expiry restores the original color and movement rate.
+- Pausing freezes timers, effects and slows. Death stops firing. Reload
+  clears active effects and starts fresh intervals for enabled Passives.
+
+All Passive combat sheets belong in `assets/sprites/passives/<passive>/`.
+The original three use the same sheets listed in Chapter 03 below.
+Both new scenes use nearest-filtered AnimatedSprite2D and six horizontal
+frames. Change playback speed in each SpriteFrames attack animation.
+
+| Relative sheet path | Sheet | Frame | Playback |
+| --- | --- | --- | --- |
+| `tesla_arc/tesla_arc.png` | 384 × 32 | 64 × 32 | Once at 18 FPS |
+| `cryo_pulse/cryo_pulse.png` | 384 × 64 | 64 × 64 | Once at 12 FPS (0.5 s) |
+
+#### Developer Passive controls
+
+Inside the Passives tab, the rows scroll vertically in a dedicated
+ScrollContainer. The list shows a scrollbar on overflow.
+Each attack row has a checkbox, Solo and an arrow. Settings start collapsed.
+The three `CHECKBOX_ONLY` rows have no additional controls. Enable All and
+Disable All include all ten. Solo on an attack clears the other nine.
+The enabled count, Enable All and Disable All stay above the scroll area.
+
+| Passive | Settings |
+| --- | --- |
+| Blue Laser | Cooldown |
+| Tactical Grenade | Cooldown, blast radius |
+| Missile Launcher | Cooldown, blast radius |
+| Tesla Arc | Cooldown, attack range |
+| Cryo Pulse | Cooldown, pulse radius, slowdown percentage, duration and opacity |
+| Orbital Blades | Orbit radius and speed in revolutions per second |
+| Red Laser | Attack cooldown, projectile speed and targeting range |
+
+Commit numeric edits with Enter or by leaving the field. Disabling stops
+future attacks. Enabling starts a full cooldown. Cooldown edits restart
+only the corresponding active timer. Radius edits affect grenades and
+missiles until detonation. Orbit controls apply to active and future blades.
+Red Laser, Tesla and Cryo sample combat settings on activation.
+Cryo Pulse → Opacity adjusts the current and future frost animations from
+0–100%. The default is 35% (`self_modulate.a = 0.35` on the AnimatedSprite2D).
+Even at 0%, the pulse still slows enemies and shows their blue tint.
+Numeric overrides last until the next run. Keep damage and animation
+tuning in authored scenes.
+
+For future timed Passives, add a direct child Timer to Andrew, give it
+`passive_flag` metadata naming its enabled property, and connect its
+timeout. The player uses `passive_timers()` for death cleanup. The panel
+generates a row and cooldown automatically. Register only extra fields
+in `SETTINGS` in `scripts/passive_controls.gd` and use `COOLDOWNS` for
+custom timer limits. Register continuous effects like Orbital Blades
+without a Timer. Keep settings within the row's dropdown.
+
+#### Floating combat damage
+
+Each damaging attack passes its resolved damage, including applicable
+explicit bonuses, to the enemy's `take_damage()` once per hit. Only that
+handler creates floating numbers. It displays the full positive amount
+even on overkill, clamps HP to zero and ignores hits on dead enemies.
+A 40 HP Tesla hit on a 20 HP Heavy displays 40 and triggers one death.
+Default Cryo produces no number. Player contact logs still show HP lost.
+
+#### Validation and manual checks
+
+Run `godot --headless --fixed-fps 60 --script res://tests/chapter_07.gd`
+after importing the project. Run the Chapter 05 and 06 suites for regression
+coverage. The Chapter 06 crowd test suspends automated attacks while spawning.
+
+The Chapter 07 suite also checks healing, pause and timer reset, normalized
+speed, damage and labels with enhancement, mid-flight and fuse changes,
+checkbox-only controls and Blue Laser alone after automatic restart.
+
+1. Press F5. Check seven collapsed attacks and three plain checkboxes.
+   Try each Solo button, a mixed
+   selection, Disable All and Enable All. Check counts and cooldowns.
+2. Open every dropdown. Resize the window and scroll the list. Verify
+   fixed controls stay in place and no field clips horizontally.
+3. Solo Tesla at level 1. Verify 40 on both enemy types, then level up
+   and check 40 again. Solo Cryo and check blue tint, recovery and no numbers.
+4. Try both blast radii before detonation. Die with one checkbox off and
+   custom settings. Verify default values, fresh cooldowns and no old effects.
+5. Take damage and enable Bio Healing. Check +1 every five seconds up to
+   full HP. Toggle Speed Boots while moving diagonally. Toggle Mechanical
+   Enhancements with Blue Laser and verify damage switches between 10 and 11.
+6. Solo Tesla Arc. Toggle Mechanical Enhancements on and off repeatedly.
+   Verify 40 → 44 → 40 on each cycle, including lethal hits.
 
 ## Chapter 06 — Progression
 
@@ -41,7 +382,7 @@ original milestones. Lucia remains the test character.
 
 Open `scenes/andrew_test.tscn`. Progression, DropManager and SpawnSchedule
 are per-run nodes. Reloading clears pickups, progression, bonuses and ramp
-increases. Only explicit developer settings survive automatic restarts.
+increases. Automatic restarts also reset developer settings.
 
 - **DropManager** rolls independently on each registered enemy's death.
   A Vial has a 15% chance and an XP orb has a 50% chance. Both can drop.
@@ -57,9 +398,8 @@ increases. Only explicit developer settings survive automatic restarts.
   XP is discarded. `total_xp` counts credited XP only. The bottom HUD
   shows level, current XP / cost and Vials. Listen to `changed` and
   `leveled_up(level)` for future UI. Tune exports in `scripts/progression.gd`
-  or on the Progression node. Each level adds 5 maximum and current HP
-  (preserving missing HP), 3 px/s speed and 1 damage to each newly
-  created attack. Existing projectiles retain their launch damage.
+  or on the Progression node. Chapter 07 defers Chapter 06's automatic
+  stat increases until Chapter 09.
 
 ### Pickup artwork
 
@@ -79,10 +419,9 @@ The 8 px collection radius follows the visible artwork inside the padding.
 SpawnSchedule uses RunTimer gameplay time. Every ten seconds the target
 rises by 2 in stages 1–2, 3 in stages 3–5 and 4 in stages 6–7. Tune
 Interval and Increments in stage order. A boundary tick uses the new stage.
-At 20:00 scaling stops and replacements continue. Living zombies edits
+At 20:00 scaling stops and replacements continue. Target population edits
 set a new baseline at the current tick. Zero suspends growth until raised.
-Reloading starts at tick zero with the Inspector population or the saved
-manual override. Automatic increases never overwrite that setting.
+Reloading starts at tick zero with the Inspector population.
 
 Next Stage and Jump to Heavy unlock use the same calculation as natural
 play. SpawnSchedule sums all ten-second ticks after the baseline through
@@ -96,17 +435,9 @@ With four initial enemies and no overrides the targets are as follows.
 
 Late-run crowd performance needs playtesting. The ramp has no hard cap.
 
-Generic is available at 00:00. Heavy unlocks at 01:00. EnemySpawnManager's
-75 Generic and 25 Heavy weights give Heavy a 25% chance per new spawn
-from then on, including later stages. Heavy spawn can override the ratio
-for testing. The scheduler rolls Heavy first, then divides the remaining
-probability among Generic and unlocked future types. Unlocks affect future
-rolls only.
-SpawnSchedule → Unlocks contains one empty EnemyUnlock slot for Stage 2
-(03:00) and two each for stages 3–7. Assign Scene, Stage and Weight for
-future enemies following the existing zombie interface and living_zombies
-group. Empty entries are ignored. No additional enemies, treasure, Passive
-upgrade choices, end screens or menus are included.
+Chapter 07 TASK-038 replaces the original schedule placeholders with
+12 timed unlocks. The population ramp remains independent of the enemy mix.
+See TASK-038 above for archetype percentages and developer overrides.
 
 ### Dynamic Enemy Spawn Distribution
 
@@ -115,12 +446,12 @@ To tune the accepted distribution settings in
 
 | Setting | Default | Effect |
 | --- | ---: | --- |
-| Replenish Interval | 0.08 s | Add at most one enemy per interval, rounded up to a physics tick. |
+| Replenish Interval | 0.08 s | Base time between automatic spawn attempts at 1×. |
 | Minimum Distance | 320 px | Minimum distance from the player's current position. |
 | Spawn Depth | 420 px | Extra random distance beyond the minimum or the padded view edge. |
 | Recycle Distance | 1400 px | Relocate living enemies beyond this distance only while offscreen. |
 
-The panel shows the target. Initial arrivals, replacements and Next Stage
+Enemies shows live and target counts. Initial arrivals, replacements and Next Stage
 catch-up fill vacancies gradually. Lowering the target retires excess
 enemies on the next physics tick. No spawn locations are queued.
 Each attempt uses Lucia's latest position and the current camera rectangle.
@@ -162,8 +493,7 @@ Set the target to zero and verify arrivals stop.
 3. Use Add XP +10 and Force Level Up to check costs, carryover, health,
    speed and damage in the Remote inspector. Check MAX at level 10.
 4. Restore enemies, leave a pickup and disable invincibility. Verify the
-   new run resets all progression and relocks Heavy. Check developer
-   settings persist. Stop and press F5 again for defaults.
+   new run resets progression and developer settings and relocks Heavy.
 
 ## Chapter 05 — Gameplay HUD
 
@@ -188,8 +518,7 @@ Stages 1–6 last 180 seconds each. Stage 7 lasts 120 seconds.
   to the next boundary through the normal transition path. The button
   disables in Stage 7 and during death.
 - `scripts/andrew_test.gd` stops the clock on `died`. The existing reload
-  after `death_animation_finished` creates a fresh clock. Only the original
-  eight developer settings persist across runs.
+  after `death_animation_finished` creates a fresh clock and fresh controls.
 
 ### TASK-035 — Current-stage progress bar and HUD integration
 
@@ -222,8 +551,7 @@ clearance, death and two automatic reloads. Check rendering manually.
    all three Passives and the original developer controls still work.
 4. Disable invincibility and let Lucia die. Verify the clock freezes during
    the fall. Check the restart at 00:00 with Stage 1, an enabled button,
-   full health, saved developer settings and unchanged XP. Stop and press
-   F5 again to restore defaults.
+   full health, default developer settings and zero XP.
 
 ## Chapter 04 — The World
 
@@ -303,8 +631,8 @@ blast radius (48 px by default). The cooldown remains 5 s by default.
 4. Watch missiles hit enemies. Set population to zero immediately after a
    launch to force a miss. Test in open ground and toward the nearest edge.
    Check for one blast, radius changes, damage and cleanup.
-5. Disable invincibility. Verify death, centered restart, saved developer
-   settings and all three Passives. Restore defaults after testing.
+5. Disable invincibility. Verify death, centered restart, default developer
+   settings and Blue Laser alone.
 
 ## Chapter 03 — Arsenal
 
@@ -389,7 +717,7 @@ collision masks, Y-sorting and death handling. The larger collider stops
 just inside the player's contact sensor. Zombies block each other and the
 player can pass through either type. Both join `living_zombies`, so Blue
 Laser and Missile Launcher can target either type. Both explosions test
-the enemy's ground position once. Floating numbers show actual HP lost.
+the enemy's ground position once. Floating numbers show full resolved damage.
 
 `scripts/heavy_zombie.gd` overrides the nonlethal hit reaction. Each hit
 refreshes a 0.15 s red tint on the sprite while pursuit and walk frames
@@ -398,7 +726,7 @@ Zombies retain their interrupting hurt animation.
 
 #### Heavy Zombie assets
 
-All sheets in `assets/sprites/enemies/heavy_zombie/` use four horizontal
+All sheets in `assets/sprites/enemies/heavy_zombie/heavy_zombie_a/` use four horizontal
 32 × 32 frames in a 128 × 32 PNG with nearest filtering.
 
 | Sheets | Playback |
@@ -418,8 +746,7 @@ placement rules used for replacements.
 **Living zombies** counts both types together. **Heavy spawn** sets the
 chance of a Heavy Zombie from 0% to 100% in one-point steps. The remainder
 is the Generic chance. Changing it leaves existing zombies untouched.
-Automatic restarts restore the slider before the first spawn. Stopping
-and running again restores the Inspector weights.
+Automatic restarts restore the Inspector weights before the first spawn.
 
 #### Manual acceptance
 
@@ -446,7 +773,7 @@ and running again restores the Inspector weights.
 **Completed.** The original Passive checks passed manual acceptance.
 TASK-031 covered the four developer panel sliders during integration testing.
 
-Blue Laser, Tactical Grenade and Missile Launcher are enabled by default.
+Chapter 03 originally enabled all three. Since Chapter 07 only Blue Laser starts equipped.
 In `scenes/andrew.tscn`, select Andrew and use the **Passives** checkboxes
 to isolate each one. Set each Timer's **Wait Time** independently.
 
@@ -461,7 +788,7 @@ where applicable on the roots of `scenes/blue_laser.tscn`,
 `scenes/tactical_grenade.tscn` and `scenes/missile_launcher.tscn`.
 Each instance belongs to the gameplay world. Andrew's death stops all
 three timers. Reloading clears old instances and starts fresh intervals
-with the developer panel's session settings.
+with the authored defaults.
 
 - Blue Laser and Missile Launcher each pick a random living zombie on
   their own timeout. Both keep the initial direction and skip firing when
@@ -473,12 +800,12 @@ with the developer panel's session settings.
 - Both new Passives use `scripts/explosive.gd`. At detonation, each living
   zombie whose ground origin is within or exactly on the radius receives
   one `take_damage()` call. Andrew is excluded. The existing damage numbers
-  show actual HP lost. The explosion plays once at the blast diameter,
+  show full resolved damage. The explosion plays once at the blast diameter,
   then the instance frees itself.
 
-#### Developer panel sliders
+#### Developer panel settings
 
-The top-right panel displays the current value beside each slider. These
+Chapter 07 moves these settings into each Passive's dropdown. These
 controls extend the Chapter 02 population, laser cooldown and invincibility
 controls. Damage and the grenade's two-second fuse stay unchanged.
 
@@ -492,12 +819,11 @@ controls. Damage and the grenade's two-second fuse stay unchanged.
 Changing a cooldown starts a fresh interval for that Passive alone. Radius
 changes apply to future shots, blinking grenades and missiles in flight.
 Detonation fixes the damage radius and visual diameter for that explosion.
-The panel retains all settings through automatic restarts. Stop and
-run again to restore Inspector defaults.
+Automatic restarts restore Inspector defaults.
 
 #### Manual acceptance for the new controls
 
-1. Press F5. Check the defaults above. Drag each slider to both ends and
+1. Press F5. Check the defaults above. Set each field to both limits and
    check its increments, units and readout. Hold WASD while adjusting it.
 2. Set **Living zombies** to zero and grenade cooldown to 1.5 s. Verify
    overlapping drops, each with a two-second fuse. Change the radius from
@@ -507,12 +833,11 @@ run again to restore Inspector defaults.
    size and which nearby zombies take damage. Verify each cooldown changes
    independently, including the original **Laser cooldown** field.
 4. Choose nondefault settings, disable invincibility and let Andrew die.
-   Check that values and behavior persist after the automatic restart.
-   Stop and press F5 again to confirm the defaults return.
+   Confirm the automatic restart restores the default settings.
 
-#### Projectile asset registry
+#### Passive asset registry
 
-Paths are relative to `assets/sprites/projectiles/`. All sheets use a
+Paths are relative to `assets/sprites/passives/`. All sheets use a
 single horizontal row and nearest filtering. Adjust FPS in SpriteFrames.
 
 | Source PNG | Frames | Playback |
@@ -568,7 +893,7 @@ manual integration testing. The tasks below retain their implementation order.
 
 **Completed.** Manual acceptance covered the following integrated behavior.
 
-- Ground shadows follow characters. Enemy damage numbers show actual HP lost
+- Ground shadows follow characters. Enemy damage numbers show full resolved damage
   and fade independently of the enemy, including on lethal hits.
 - Andrew passes through zombies at full speed and draws above them. Zombies
   retain physical separation and Y-sorting. Contact damage remains active.
@@ -580,8 +905,8 @@ manual integration testing. The tasks below retain their implementation order.
 - Blue Laser targeting, enemy hurt and death, offscreen replacements and
   sequential zombie IDs work with the configurable population, including zero.
 - The developer panel adjusts population, invincibility and laser cooldown
-  during play without disrupting WASD. Selections survive automatic restarts
-  within the session. A new game process restores the defaults.
+  during play without disrupting WASD. Chapter 07 resets these controls
+  on every new run.
 
 #### Gameplay defaults updated for TASK-030
 
@@ -631,9 +956,9 @@ Replacements inherit the component from the Generic Zombie scene.
 
 **Completed.** Each valid hit in
 `scripts/generic_zombie.gd` creates one `scenes/floating_damage_number.tscn`
-instance before hurt or death starts. Its value is the previous HP minus the
-remaining HP after clamping to zero. A 10-damage hit on a zombie with 3 HP
-displays 3. Nonpositive damage and hits on dead zombies produce no number.
+instance before hurt or death starts. Since Chapter 07 a 10-damage hit
+on a zombie with 3 HP displays 10 and leaves zero HP. Nonpositive damage
+and hits on dead zombies produce no number.
 Andrew has no damage number effect.
 
 To reuse the component, set `amount` and `impact_position` (world coordinates)
@@ -665,7 +990,7 @@ Open `scenes/floating_damage_number.tscn` to adjust these settings.
    outlast the disintegration, then disappear. Confirm the replacement
    pursues the player with its shadow.
 4. Temporarily set BlueLaser's **Damage** to 7 and restart. Two successful
-   hits on a fresh Generic Zombie should display 7 and 3. Restore Damage to
+   hits on a fresh Generic Zombie should display 7 and 7. Restore Damage to
    10 and Living zombies to 4 after testing.
 
 ### TASK-010 — Andrew Health and Zombie Contact Damage
@@ -857,7 +1182,7 @@ movement, facing or firing. Zombie hurt animations are unchanged.
 `scenes/developer_panel.tscn`, so camera movement and world Y-sorting do not
 move the controls.
 
-TASK-029 adds four Passive sliders to these original controls. See Chapter
+TASK-029 adds four Passive settings to these original controls. See Chapter
 03 for their ranges and manual checks.
 
 | Control | Default | Behavior |
@@ -868,8 +1193,7 @@ TASK-029 adds four Passive sliders to these original controls. See Chapter
 
 Use the arrows or enter a number and press Enter. Leaving the field also
 applies the value. WASD commits the edit and returns focus to gameplay.
-`scripts/developer_panel.gd` keeps the chosen settings in memory across
-automatic scene reloads. Stop and run the game again to restore scene defaults.
+Settings belong to the current gameplay scene. Reloading restores defaults.
 
 #### TASK-009 — Configurable Zombie Population
 
@@ -885,7 +1209,7 @@ chosen count. A dying sprite can remain briefly while its replacement approaches
 The checkbox controls the damage guard in `scripts/andrew.gd`. Health, movement,
 enemy attacks and automatic firing otherwise retain their normal behavior.
 The cooldown field updates Andrew's existing FireTimer. Changes during the
-death animation carry into the next run without reactivating the dead player.
+death animation never reactivate the dead player or carry into the next run.
 
 #### Combined manual acceptance
 
@@ -899,9 +1223,7 @@ death animation carry into the next run without reactivating the dead player.
 4. Set **Laser cooldown** to 0.1 s, then 2.5 s. Check that the firing rate
    changes immediately. Enter a value below 0.1 s to verify the minimum.
 5. Disable invincibility and let Andrew die. Confirm the scene reloads after
-   his fall with full HP, the selected population and cooldown, and the
-   checkbox still off. Toggle it during a later fall to verify that it
-   carries over without cancelling that restart.
+   his fall with full HP, default population and cooldown, and invincibility off.
 
 ## Chapter 01 — First Blood
 
@@ -1014,14 +1336,14 @@ has two horizontal 16 × 16 frames at native scale.
 | --- | --- | --- | --- |
 | `player/andrew/andrew_walk_left.png` | 128 × 32 | Andrew walk_left | 10 |
 | `player/andrew/andrew_walk_right.png` | 128 × 32 | Andrew walk_right | 10 |
-| `enemies/generic_zombie/generic_zombie_walk_left.png` | 128 × 32 | Generic Zombie walk_left | 6 |
-| `enemies/generic_zombie/generic_zombie_walk_right.png` | 128 × 32 | Generic Zombie walk_right | 6 |
-| `enemies/generic_zombie/generic_zombie_hurt_left.png` | 128 × 32 | Generic Zombie hurt_left | 16 |
-| `enemies/generic_zombie/generic_zombie_hurt_right.png` | 128 × 32 | Generic Zombie hurt_right | 16 |
-| `enemies/generic_zombie/generic_zombie_die_left.png` | 128 × 32 | Generic Zombie die_left | 10 |
-| `enemies/generic_zombie/generic_zombie_die_right.png` | 128 × 32 | Generic Zombie die_right | 10 |
-| `projectiles/blue_laser/blue_laser_left.png` | 32 × 16 | Blue Laser left | 10 |
-| `projectiles/blue_laser/blue_laser_right.png` | 32 × 16 | Blue Laser right | 10 |
+| `enemies/generic_zombie/generic_zombie_a/generic_zombie_walk_left.png` | 128 × 32 | Generic Zombie walk_left | 6 |
+| `enemies/generic_zombie/generic_zombie_a/generic_zombie_walk_right.png` | 128 × 32 | Generic Zombie walk_right | 6 |
+| `enemies/generic_zombie/generic_zombie_a/generic_zombie_hurt_left.png` | 128 × 32 | Generic Zombie hurt_left | 16 |
+| `enemies/generic_zombie/generic_zombie_a/generic_zombie_hurt_right.png` | 128 × 32 | Generic Zombie hurt_right | 16 |
+| `enemies/generic_zombie/generic_zombie_a/generic_zombie_die_left.png` | 128 × 32 | Generic Zombie die_left | 10 |
+| `enemies/generic_zombie/generic_zombie_a/generic_zombie_die_right.png` | 128 × 32 | Generic Zombie die_right | 10 |
+| `passives/blue_laser/blue_laser_left.png` | 32 × 16 | Blue Laser left | 10 |
+| `passives/blue_laser/blue_laser_right.png` | 32 × 16 | Blue Laser right | 10 |
 
 All six transparent Generic Zombie sheets use their native dimensions. Frames
 start at x offsets 0, 32, 64 and 96 and display at 64 × 64. Only walking loops.
@@ -1039,6 +1361,16 @@ Godot 4.8 headless checks passed for both animation loops, normalized pursuit,
 vertical facing, stopping at 48 and 75 px, resuming and missing or freed targets.
 
 #### BUG-001 — Zombie directional jitter
+
+**Standard for every enemy, including Heavy, Runner and all visual
+variants.** Reuse the shared pursuit and animation logic in
+`scripts/generic_zombie.gd`. Save horizontal pursuit velocity before
+`move_and_slide()`. Turn only when both that velocity and actual horizontal
+movement exceed the facing deadzone in the same direction. This keeps the
+last stable facing through sideways collision corrections, even when a
+crowd pushes harder than the deadzone. The rule affects animation only.
+Run `godot --headless --fixed-fps 60 --script res://tests/enemy_facing.gd`
+to check wall contact, crowding, turns and release.
 
 Resolved in Chapter 01. When zombies crowded together,
 small collision corrections could alternate the sign of horizontal displacement.

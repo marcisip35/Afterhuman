@@ -4,6 +4,7 @@ extends Node2D
 @export_range(1, 256, 1, "or_greater", "suffix:px") var explosion_radius: float = 64.0
 
 var _exploded := false
+var damage_resolver: Callable
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -30,9 +31,10 @@ func _explode() -> void:
 	sprite.play(&"explode")
 
 	# Sample ground positions once, independently of colliders and visual frames.
+	var resolved: int = damage_resolver.call() if damage_resolver.is_valid() else damage
 	var radius_squared := explosion_radius * explosion_radius
 	for enemy in get_tree().get_nodes_in_group(&"living_zombies"):
 		if not enemy is Node2D or enemy.is_queued_for_deletion():
 			continue
 		if global_position.distance_squared_to(enemy.global_position) <= radius_squared:
-			enemy.take_damage(damage)
+			enemy.take_damage(resolved)

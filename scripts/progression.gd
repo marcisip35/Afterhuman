@@ -8,9 +8,6 @@ signal leveled_up(level: int)
 @export_range(1, 100) var level_cap := 10
 @export_range(1, 1000) var initial_xp := 100
 @export_range(1.0, 2.0, 0.01) var growth := 2.0
-@export var health_gain := 5
-@export var speed_gain := 3.0
-@export var damage_gain := 1
 
 var level := 1
 var xp := 0
@@ -39,7 +36,7 @@ func add_xp(amount: int) -> void:
 		if xp == threshold:
 			xp = 0
 			level += 1
-			player.apply_level_gain(health_gain, speed_gain, damage_gain)
+			# Leveling tracks XP and updates the HUD only until Chapter 09.
 			leveled_up.emit(level)
 	changed.emit()
 

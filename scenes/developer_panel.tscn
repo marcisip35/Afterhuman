@@ -2,13 +2,15 @@
 
 [ext_resource type="Script" path="res://scripts/developer_panel.gd" id="1_panel"]
 
+[ext_resource type="Script" path="res://scripts/passive_controls.gd" id="2_passives"]
+
 [sub_resource type="Theme" id="Theme_panel"]
 default_font_size = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
-content_margin_left = 14.0
+content_margin_left = 10.0
 content_margin_top = 10.0
-content_margin_right = 14.0
+content_margin_right = 6.0
 content_margin_bottom = 10.0
 bg_color = Color(0.055, 0.075, 0.095, 0.94)
 border_width_top = 2
@@ -16,11 +18,14 @@ border_color = Color(0.25, 0.83, 0.56, 1)
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxEmpty" id="TabBody"]
+content_margin_top = 8.0
+
 [node name="DeveloperPanel" type="CanvasLayer"]
 script = ExtResource("1_panel")
 
 [node name="Panel" type="PanelContainer" parent="."]
-anchors_preset = 1
+offset_bottom = 480.0
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -282.0
@@ -31,6 +36,7 @@ theme = SubResource("Theme_panel")
 theme_override_styles/panel = SubResource("StyleBox_panel")
 
 [node name="Rows" type="VBoxContainer" parent="Panel"]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -39,18 +45,146 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
 text = "Developer testing"
 
-[node name="Fields" type="GridContainer" parent="Panel/Rows"]
+[node name="Tabs" type="TabContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+tab_alignment = 1
+theme_override_styles/panel = SubResource("TabBody")
+
+[node name="Passives" type="VBoxContainer" parent="Panel/Rows/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_passives")
+
+[node name="Count" type="Label" parent="Panel/Rows/Tabs/Passives"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
+text = "Passives"
+
+[node name="Actions" type="HBoxContainer" parent="Panel/Rows/Tabs/Passives"]
+layout_mode = 2
+
+[node name="List" type="ScrollContainer" parent="Panel/Rows/Tabs/Passives"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+follow_focus = true
+
+[node name="Entries" type="VBoxContainer" parent="Panel/Rows/Tabs/Passives/List"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Player" type="ScrollContainer" parent="Panel/Rows/Tabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Panel/Rows/Tabs/Player"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="HealthTitle" type="Label" parent="Panel/Rows/Tabs/Player/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
+text = "Health"
+
+[node name="Health" type="Label" parent="Panel/Rows/Tabs/Player/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Invincible" type="CheckBox" parent="Panel/Rows/Tabs/Player/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Invincible"
+
+[node name="ProgressTitle" type="Label" parent="Panel/Rows/Tabs/Player/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
+text = "Progression"
+
+[node name="Tools" type="GridContainer" parent="Panel/Rows/Tabs/Player/Content"]
+layout_mode = 2
+columns = 2
+
+[node name="AddXP" type="Button" parent="Panel/Rows/Tabs/Player/Content/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Add XP +10"
+
+[node name="ForceLevel" type="Button" parent="Panel/Rows/Tabs/Player/Content/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Force Level Up"
+
+[node name="SpawnOrb" type="Button" parent="Panel/Rows/Tabs/Player/Content/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Spawn XP Orb"
+
+[node name="SpawnVial" type="Button" parent="Panel/Rows/Tabs/Player/Content/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Spawn Vial"
+
+[node name="StageTitle" type="Label" parent="Panel/Rows/Tabs/Player/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
+text = "Run stage"
+
+[node name="NextStage" type="Button" parent="Panel/Rows/Tabs/Player/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Next Stage"
+
+[node name="Enemies" type="ScrollContainer" parent="Panel/Rows/Tabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Panel/Rows/Tabs/Enemies"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="StatsTitle" type="Label" parent="Panel/Rows/Tabs/Enemies/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
+text = "Live population"
+
+[node name="EnemyStats" type="Label" parent="Panel/Rows/Tabs/Enemies/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Fields" type="GridContainer" parent="Panel/Rows/Tabs/Enemies/Content"]
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="PopulationLabel" type="Label" parent="Panel/Rows/Fields"]
+[node name="PopulationLabel" type="Label" parent="Panel/Rows/Tabs/Enemies/Content/Fields"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Living zombies"
+text = "Target population"
 
-[node name="Population" type="SpinBox" parent="Panel/Rows/Fields"]
+[node name="Population" type="SpinBox" parent="Panel/Rows/Tabs/Enemies/Content/Fields"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
@@ -60,211 +194,82 @@ value = 4.0
 allow_greater = true
 alignment = 2
 
-[node name="CooldownLabel" type="Label" parent="Panel/Rows/Fields"]
+[node name="RateTitle" type="Label" parent="Panel/Rows/Tabs/Enemies/Content"]
 layout_mode = 2
-text = "Laser cooldown"
+theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
+text = "Automatic spawning"
 
-[node name="Cooldown" type="SpinBox" parent="Panel/Rows/Fields"]
-unique_name_in_owner = true
-layout_mode = 2
-min_value = 0.1
-step = 0.1
-value = 3.0
-allow_greater = true
-alignment = 2
-suffix = "s"
-
-[node name="SpawnMix" type="HBoxContainer" parent="Panel/Rows"]
+[node name="RateRow" type="HBoxContainer" parent="Panel/Rows/Tabs/Enemies/Content"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HeavyLabel" type="Label" parent="Panel/Rows/SpawnMix"]
+[node name="SpawnRate" type="HSlider" parent="Panel/Rows/Tabs/Enemies/Content/RateRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+tooltip_text = "Changes how fast vacancies fill. At 0× no new enemies spawn. Existing enemies remain."
+max_value = 3.0
+step = 0.25
+value = 1.0
+tick_count = 13
+ticks_on_borders = true
+scrollable = false
+
+[node name="SpawnRateValue" type="Label" parent="Panel/Rows/Tabs/Enemies/Content/RateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="PoolTitle" type="Label" parent="Panel/Rows/Tabs/Enemies/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
+text = "Spawn pool"
+
+[node name="EnemyTesting" type="HBoxContainer" parent="Panel/Rows/Tabs/Enemies/Content"]
+
+[node name="EnemyChoice" type="OptionButton" parent="Panel/Rows/Tabs/Enemies/Content/EnemyTesting"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+focus_mode = 0
+tooltip_text = "Choose the enemy for future spawns, bypassing unlocks. Scheduled restores the normal mix."
+
+[node name="Refill" type="Button" parent="Panel/Rows/Tabs/Enemies/Content/EnemyTesting"]
+unique_name_in_owner = true
+focus_mode = 0
+text = "Refill"
+tooltip_text = "Retire living enemies without drops and refill the current target using the selected mix."
+
+[node name="SpawnMix" type="HBoxContainer" parent="Panel/Rows/Tabs/Enemies/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeavyLabel" type="Label" parent="Panel/Rows/Tabs/Enemies/Content/SpawnMix"]
 layout_mode = 2
 text = "Heavy spawn"
 
-[node name="HeavyPercent" type="HSlider" parent="Panel/Rows/SpawnMix"]
+[node name="HeavyPercent" type="HSlider" parent="Panel/Rows/Tabs/Enemies/Content/SpawnMix"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(92, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-tooltip_text = "Heavy Zombie chance for new spawns. The rest are Generic Zombies."
+tooltip_text = "Scheduled Heavy chance after unlock. Runners take up to 10 percentage points from the remainder."
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 25.0
 scrollable = false
 
-[node name="HeavyPercentValue" type="Label" parent="Panel/Rows/SpawnMix"]
+[node name="HeavyPercentValue" type="Label" parent="Panel/Rows/Tabs/Enemies/Content/SpawnMix"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 text = "25%"
 horizontal_alignment = 2
 
-[node name="Invincible" type="CheckBox" parent="Panel/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = "Invincible Andrew"
-
-[node name="GrenadeTitle" type="Label" parent="Panel/Rows"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
-text = "Tactical Grenade"
-
-[node name="GrenadeFields" type="GridContainer" parent="Panel/Rows"]
-layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 4
-columns = 3
-
-[node name="RadiusLabel" type="Label" parent="Panel/Rows/GrenadeFields"]
-layout_mode = 2
-text = "Blast radius"
-
-[node name="GrenadeRadius" type="HSlider" parent="Panel/Rows/GrenadeFields"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 20)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-tooltip_text = "Tactical Grenade blast radius"
-min_value = 32.0
-max_value = 96.0
-step = 8.0
-value = 64.0
-scrollable = false
-
-[node name="GrenadeRadiusValue" type="Label" parent="Panel/Rows/GrenadeFields"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(42, 0)
-layout_mode = 2
-text = "64 px"
-horizontal_alignment = 2
-
-[node name="CooldownLabel" type="Label" parent="Panel/Rows/GrenadeFields"]
-layout_mode = 2
-text = "Cooldown"
-
-[node name="GrenadeCooldown" type="HSlider" parent="Panel/Rows/GrenadeFields"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 20)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-tooltip_text = "Tactical Grenade cooldown"
-min_value = 1.5
-max_value = 6.0
-step = 0.5
-value = 3.0
-scrollable = false
-
-[node name="GrenadeCooldownValue" type="Label" parent="Panel/Rows/GrenadeFields"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(42, 0)
-layout_mode = 2
-text = "3.0 s"
-horizontal_alignment = 2
-
-[node name="MissileTitle" type="Label" parent="Panel/Rows"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.46, 0.93, 0.7, 1)
-text = "Missile Launcher"
-
-[node name="MissileFields" type="GridContainer" parent="Panel/Rows"]
-layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 4
-columns = 3
-
-[node name="RadiusLabel" type="Label" parent="Panel/Rows/MissileFields"]
-layout_mode = 2
-text = "Blast radius"
-
-[node name="MissileRadius" type="HSlider" parent="Panel/Rows/MissileFields"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 20)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-tooltip_text = "Missile Launcher blast radius"
-min_value = 24.0
-max_value = 72.0
-step = 8.0
-value = 48.0
-scrollable = false
-
-[node name="MissileRadiusValue" type="Label" parent="Panel/Rows/MissileFields"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(42, 0)
-layout_mode = 2
-text = "48 px"
-horizontal_alignment = 2
-
-[node name="CooldownLabel" type="Label" parent="Panel/Rows/MissileFields"]
-layout_mode = 2
-text = "Cooldown"
-
-[node name="MissileCooldown" type="HSlider" parent="Panel/Rows/MissileFields"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 20)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-tooltip_text = "Missile Launcher cooldown"
-min_value = 2.0
-max_value = 8.0
-step = 0.5
-value = 5.0
-scrollable = false
-
-[node name="MissileCooldownValue" type="Label" parent="Panel/Rows/MissileFields"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(42, 0)
-layout_mode = 2
-text = "5.0 s"
-horizontal_alignment = 2
-
-[node name="NextStage" type="Button" parent="Panel/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = "Next Stage"
-
-[node name="Tools" type="GridContainer" parent="Panel/Rows"]
-layout_mode = 2
-columns = 2
-
-[node name="AddXP" type="Button" parent="Panel/Rows/Tools"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-text = "Add XP +10"
-
-[node name="ForceLevel" type="Button" parent="Panel/Rows/Tools"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-text = "Force Level Up"
-
-[node name="SpawnOrb" type="Button" parent="Panel/Rows/Tools"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-text = "Spawn XP Orb"
-
-[node name="SpawnVial" type="Button" parent="Panel/Rows/Tools"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-text = "Spawn Vial"
-
-[node name="Unlock" type="Button" parent="Panel/Rows"]
+[node name="Unlock" type="Button" parent="Panel/Rows/Tabs/Enemies/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0

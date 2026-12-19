@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/andrew.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/tesla_arc.tscn" id="10_tesla"]
+[ext_resource type="PackedScene" path="res://scenes/cryo_pulse.tscn" id="11_cryo"]
+[ext_resource type="PackedScene" path="res://scenes/orbital_blades.tscn" id="12_orbit"]
+[ext_resource type="PackedScene" path="res://scenes/red_laser.tscn" id="13_red"]
 [ext_resource type="PackedScene" path="res://scenes/blue_laser.tscn" id="4_laser"]
 [ext_resource type="PackedScene" path="res://scenes/ground_shadow.tscn" id="5_shadow"]
 [ext_resource type="PackedScene" path="res://scenes/tactical_grenade.tscn" id="6_grenade"]
@@ -165,6 +169,10 @@ script = ExtResource("1_script")
 projectile_scene = ExtResource("4_laser")
 grenade_scene = ExtResource("6_grenade")
 missile_scene = ExtResource("7_missile")
+tesla_scene = ExtResource("10_tesla")
+cryo_scene = ExtResource("11_cryo")
+orbital_scene = ExtResource("12_orbit")
+red_laser_scene = ExtResource("13_red")
 
 [node name="GroundShadow" parent="." instance=ExtResource("5_shadow")]
 position = Vector2(0, 8)
@@ -203,23 +211,47 @@ shape = SubResource("CircleShape2D_contact")
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, -24)
 
-[node name="FireTimer" type="Timer" parent="."]
+[node name="RedLaserTimer" type="Timer" parent="."]
+metadata/passive_flag = &"red_laser_enabled"
 process_callback = 0
 wait_time = 3.0
-autostart = true
 
-[node name="GrenadeTimer" type="Timer" parent="."]
+[node name="TeslaTimer" type="Timer" parent="."]
+metadata/passive_flag = &"tesla_arc_enabled"
 process_callback = 0
 wait_time = 3.0
-autostart = true
 
-[node name="MissileTimer" type="Timer" parent="."]
+[node name="CryoTimer" type="Timer" parent="."]
+metadata/passive_flag = &"cryo_pulse_enabled"
 process_callback = 0
 wait_time = 5.0
-autostart = true
+
+[node name="FireTimer" type="Timer" parent="."]
+metadata/passive_flag = &"blue_laser_enabled"
+process_callback = 0
+wait_time = 3.0
+
+[node name="GrenadeTimer" type="Timer" parent="."]
+metadata/passive_flag = &"tactical_grenade_enabled"
+process_callback = 0
+wait_time = 3.0
+
+[node name="BioHealingTimer" type="Timer" parent="."]
+metadata/passive_flag = &"bio_healing_enabled"
+process_callback = 0
+wait_time = 5.0
+
+[node name="MissileTimer" type="Timer" parent="."]
+metadata/passive_flag = &"missile_launcher_enabled"
+process_callback = 0
+wait_time = 5.0
 
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animation_finished"]
 [connection signal="body_exited" from="ContactArea" to="." method="_on_contact_area_body_exited"]
 [connection signal="timeout" from="FireTimer" to="." method="_fire"]
 [connection signal="timeout" from="GrenadeTimer" to="." method="_drop_grenade"]
 [connection signal="timeout" from="MissileTimer" to="." method="_fire_missile"]
+[connection signal="timeout" from="TeslaTimer" to="." method="_tesla_arc"]
+[connection signal="timeout" from="CryoTimer" to="." method="_cryo_pulse"]
+[connection signal="timeout" from="RedLaserTimer" to="." method="_red_laser"]
+[connection signal="timeout" from="BioHealingTimer" to="." method="_heal"]

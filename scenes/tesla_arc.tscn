@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tesla_arc.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/passives/tesla_arc/tesla_arc.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="frame_0"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="frame_1"]
+atlas = ExtResource("2")
+region = Rect2(64, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="frame_2"]
+atlas = ExtResource("2")
+region = Rect2(128, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="frame_3"]
+atlas = ExtResource("2")
+region = Rect2(192, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="frame_4"]
+atlas = ExtResource("2")
+region = Rect2(256, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="frame_5"]
+atlas = ExtResource("2")
+region = Rect2(320, 0, 64, 32)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_5")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 18.0
+}]
+
+[node name="TeslaArc" type="AnimatedSprite2D" groups=["mechanical"]]
+texture_filter = 1
+z_index = 1
+sprite_frames = SubResource("frames")
+animation = &"attack"
+script = ExtResource("1")
+
+[connection signal="animation_finished" from="." to="." method="queue_free"]
