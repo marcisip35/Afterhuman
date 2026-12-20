@@ -5,7 +5,11 @@
 - **Latest completed chapter** — Chapter 06 — Progression (8/8 tasks)
 - **Current chapter** — Chapter 07 — Evolution, in progress
 - **Chapter 07 progress** — 3/4 tasks (75%). TASK-041 remains pending.
-- **Current playable test character** — Lucia
+- **Current playable test character** — Andrew
+
+`scenes/andrew_test.tscn` uses Andrew's dedicated idle and six-frame walk
+animations. Earlier acceptance notes referring to Lucia describe the
+previous visual test. Her assets are unchanged.
 
 ## Roadmap
 
@@ -44,11 +48,21 @@ Runner B–D follow the standard pattern, e.g. `runner/runner_c/runner_c_run_lef
 
 ## Chapter 07 — Evolution
 
-**Intermediate checkpoint.** The project owner manually accepted the
-12-enemy roster, seven additional automatic Passives, three-tab developer
-panel and automatic enemy spawn rate slider. TASK-041 remains pending.
-Chapter 07 is still in progress.
+**Intermediate checkpoint.** Chapter 07 remains in progress at 3/4 tasks.
+The owner accepted the 12-enemy roster, three-tab developer panel and
+spawn rate slider. TASK-039 added seven accepted automatic Passives to
+the original three, bringing the roster to ten. TASK-041 remains pending.
 Passive upgrades, reward selection and icons belong to Chapter 09.
+
+### Andrew — PixelLab visual update
+
+**Manually accepted.** Andrew is the active test character. The owner
+accepted the PixelLab sheet, both six-frame walk loops at 8 FPS, dedicated
+left and right idle poses and the rounded pixelated ground shadow.
+The 22 × 12 px black shadow stays at (0, 2) with 35% opacity throughout
+each animation. Andrew retains his original directional death sheets.
+A separate running animation is deferred. This visual update does not
+change the chapter task count.
 
 ### TASK-038 — Enemy Expansion
 
@@ -164,7 +178,7 @@ when Mechanical Enhancements is toggled on and off.
 
 - Bio Healing uses BioHealingTimer. Enabling starts a full five seconds of
   gameplay time. Each timeout restores 1 HP up to maximum and updates the
-  health bar. Disabling or dying stops the timer. Healing cannot revive Lucia.
+  health bar. Disabling or dying stops the timer. Healing cannot revive the player.
 - Mechanical Enhancements is a single checkbox. The five `weapons`
   (Blue Laser, Red Laser, Tactical Grenade, Missile Launcher and Orbital
   Blades) go from 10 to 11 HP. Tesla Arc is a `mechanical` ability and
@@ -194,7 +208,7 @@ levels 1, 2, 3 and 10.
 
 ### Orbital Blades and Red Laser
 
-**Manually accepted.** Lucia remains the playable test character.
+**Manually accepted.**
 
 Every new run, including an automatic restart, starts with Blue Laser
 alone (1/10). The player starts only equipped timers. The panel reads the
@@ -254,8 +268,7 @@ clears old instances, contact history and elapsed cooldowns.
 
 ### Tesla Arc and Cryo Pulse
 
-**Manually accepted by the project owner.** Lucia remains the playable
-test character. No acquisition, upgrade choices, treasures or Skills
+**Manually accepted by the project owner.** No acquisition, upgrade choices, treasures or Skills
 are active.
 
 | Passive | Physics timer | Cooldown | Damage | Area |
@@ -376,7 +389,7 @@ dynamic enemy spawn distribution.
 
 Chapter 06 replaces the static XP display and changes the previous fixed
 population and immediate Heavy availability. Earlier checks describe their
-original milestones. Lucia remains the test character.
+original milestones.
 
 ### Run progression and drops
 
@@ -454,7 +467,7 @@ To tune the accepted distribution settings in
 Enemies shows live and target counts. Initial arrivals, replacements and Next Stage
 catch-up fill vacancies gradually. Lowering the target retires excess
 enemies on the next physics tick. No spawn locations are queued.
-Each attempt uses Lucia's latest position and the current camera rectangle.
+Each attempt uses the player's latest position and the current camera rectangle.
 Directions rotate around the full circle with random variation. The manager
 prefers points beyond a 64 px camera margin. It checks the map bounds,
 64 px enemy spacing and an 18 px foot radius against Environment bodies
@@ -641,16 +654,15 @@ accepted Chapter 03 after TASK-031 passed manual integration testing.
 
 **Passives** activate automatically. Players activate **Skills** manually.
 
-The current player uses Lucia's walking, idle and death artwork for a
-visual test. `scenes/andrew.tscn` still provides the player logic, tint,
-stats and Passives. Andrew's sheets remain available. There is no character
-selection or Lucia-specific Skill.
+Chapter 03 used Lucia's artwork for a visual test. `scenes/andrew.tscn`
+now uses Andrew's artwork again with the same player logic, tint, stats
+and Passives.
 
 ### TASK-031 — Chapter 03 Combat Integration Testing
 
 **Completed.** Manual acceptance testing passed. The Godot 4.8 headless
-integration checks also passed on a clean import. Lucia remains the
-playable character.
+integration checks also passed on a clean import. Lucia was the playable
+character for those checks.
 
 | Accepted combat defaults | Health | Damage | Timing |
 | --- | --- | --- | --- |
@@ -928,9 +940,12 @@ Chapter 01 checkpoint.
 
 Instance `scenes/ground_shadow.tscn` directly under a character root, alongside
 its AnimatedSprite2D. The root carries the shadow through movement independently
-of animation frames. Andrew and Generic Zombie both use **Transform > Position**
-of (0, 8) to center the ellipse at their soles. Adjust this local position for
-other characters.
+of animation frames. Andrew alone enables **Pixelated** on the existing
+GroundShadow, a 22 × 12 px black ellipse at (0, 2) with 35% opacity.
+At 2× scale it spans local Y=−4 to Y=8, reaching behind the farther
+boot and 2 px below the nearest sole at Y=6. Keep this offset fixed
+across all idle and walk frames.
+Generic Zombie retains its original (0, 8) position and smooth ellipse.
 
 On GroundShadow, **Width** and **Height** default to 32 and 10 px. **Opacity**
 defaults to 0.30. The editor previews changes. `scripts/ground_shadow.gd` draws
@@ -1123,18 +1138,16 @@ Health, follows `health_changed` immediately and hides at zero HP.
 
 #### TASK-026 — Andrew sprite registry
 
-Andrew's dedicated hurt sheets and animations are retired. BUG-002 uses a
-runtime red tint for hit feedback. The only animations in Andrew's
-`SpriteFrames` are the walking loops and one-shot death animations below.
-
-Each transparent PNG in `assets/sprites/player/andrew/` measures 128 × 32 px
-and contains four 32 × 32 frames at x offsets 0, 32, 64 and 96. Andrew uses
-nearest filtering and 2× scale.
+Andrew's AnimatedSprite2D uses `assets/sprites/player/andrew/andrew_frames.tres`
+with nearest filtering and 2× scale. The 192 × 128 sheet has 32 × 32 cells.
+The top two rows supply dedicated idle poses. The lower two rows supply
+six-frame walk loops. Keep the original `andrew_walk_left.png` and
+`andrew_walk_right.png` for rollback. BUG-002 still uses the runtime red tint.
 
 | Source PNG | Animation | FPS |
 | --- | --- | --- |
-| `andrew_walk_left.png` | walk_left | 10 |
-| `andrew_walk_right.png` | walk_right | 10 |
+| `andrew.png` | idle_right, idle_left | Static |
+| `andrew.png` | walk_right, walk_left | 8 |
 | `andrew_die_left.png` | die_left | 4 |
 | `andrew_die_right.png` | die_right | 4 |
 
@@ -1421,10 +1434,8 @@ position.
   `Input.get_vector()`, which limits diagonal speed. Andrew remembers the last
   horizontal facing direction during vertical movement and idle, and uses
   it for the death animation. Hit feedback leaves facing unchanged.
-- The AnimatedSprite2D uses `andrew_walk_left.png` and `andrew_walk_right.png`
-  from `assets/sprites/player/andrew/`. Each 128 × 32 pixel-art sheet contains
-  four horizontal 32 × 32 frames at x offsets 0, 32, 64 and 96. Both animations
-  loop at 10 FPS. Nearest-neighbor filtering and 2× scale give a 64 × 64 frame.
+- The AnimatedSprite2D uses the Andrew sprite registry above.
+  Nearest-neighbor filtering and 2× scale give a 64 × 64 frame.
 
 ### Manual checks
 
@@ -1439,5 +1450,5 @@ position.
 5. Move several screens away from the start. Check camera centering and sprite
    clarity. Enable **Debug > Visible Collision Shapes** to inspect foot placement.
 6. In `scenes/andrew.tscn`, select AnimatedSprite2D and preview both walk cycles
-   in the SpriteFrames panel. Check that each cycles through four whole frames
-   at 10 FPS without clipping or showing pixels from adjacent frames.
+   in the SpriteFrames panel. Check that each cycles through six whole frames
+   at 8 FPS without clipping or showing pixels from adjacent frames.

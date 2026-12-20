@@ -189,11 +189,11 @@ func _physics_process(delta: float) -> void:
 	if direction.x != 0:
 		_facing_left = direction.x < 0
 
-	sprite.animation = &"walk_left" if _facing_left else &"walk_right"
 	if direction.is_zero_approx():
+		sprite.animation = &"idle_left" if _facing_left else &"idle_right"
 		sprite.stop()
 	else:
-		sprite.play()
+		sprite.play(&"walk_left" if _facing_left else &"walk_right")
 
 
 func _check_contact_damage(delta: float) -> void:
